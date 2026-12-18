@@ -15,9 +15,11 @@ a month calendar and a photo album, rotating like "Local on the 8s".
 | Calendar (iCloud or Google `.ics`) + photos (Google Photos album) | `scripts/refresh_data.py` | 30 min | GitHub Action |
 
 The Action packs the calendar, photo links and Ambient keys into
-`data/bundle.json`, **encrypted** with `DASH_PASSPHRASE`, and deploys the site to
-GitHub Pages. The page decrypts the bundle in the browser, so the public site
-exposes no calendar entries and no keys.
+`data/bundle.json` (plain JSON) and deploys the site to GitHub Pages.
+**That file is public:** anyone with the URL can read the calendar entries,
+photo links and Ambient keys. To lock it down again, add a `DASH_PASSPHRASE`
+secret (and to the workflow env); the bundle is then AES-GCM encrypted and the
+screen needs `#k=PASSPHRASE` once.
 
 ## Slides
 
@@ -49,12 +51,12 @@ API automatically. Set `AMBIENT_MAC` only if the account has several stations.
 
 ## Publish (GitHub Pages)
 
-1. Push this repo to GitHub (public is fine: nothing secret is committed).
+1. Push this repo to GitHub. Secrets stay in Actions secrets, but the built
+   `data/bundle.json` (calendar, photos, Ambient keys) is committed and public.
 2. **Settings → Pages → Source: GitHub Actions.**
 3. **Settings → Secrets and variables → Actions**: add `CAL_ICS_URLS`,
-   `PHOTOS_ALBUM_URLS`, `AMBIENT_API_KEY`, `AMBIENT_APP_KEY`, `DASH_PASSPHRASE`
-   (and optionally `AMBIENT_MAC`). Make the passphrase long and random:
-   `python3 -c "import secrets; print(secrets.token_urlsafe(16))"`.
+   `PHOTOS_ALBUM_URLS`, `AMBIENT_API_KEY`, `AMBIENT_APP_KEY` (and optionally
+   `AMBIENT_MAC`).
 4. **Actions → Refresh data & deploy → Run workflow.**
 
 The site is then at `https://<user>.github.io/<repo>/`.
@@ -68,9 +70,7 @@ No jailbreak is needed: the device has an Android mode with the Play Store.
 2. Play Store → install **Fully Kiosk Browser & App Lockdown**.
 3. In Fully's settings (names can shift a little between versions):
    - **Web Content Settings → Start URL**:
-     `https://<user>.github.io/<repo>/#k=YOUR_PASSPHRASE`
-     The page saves the code on the device and removes it from the address bar.
-     After the first load you can drop the `#k=` part.
+     `https://<user>.github.io/<repo>/` (or a theme, e.g. `.../themes/splitflap2/`)
    - **Device Management → Keep Screen On**: on. **Launch on Boot**: on.
    - **Toolbars & Appearance**: hide the status bar and navigation bar.
    - **Web Auto Reload → Reload on Network Reconnect**: on.
@@ -79,8 +79,8 @@ No jailbreak is needed: the device has an Android mode with the Play Store.
 4. No Fully? Open the URL in Chrome → ⋮ → **Add to Home screen**. It opens
    full screen.
 
-If the bundle is encrypted and the device has no code yet, the page shows an
-**ENTER ACCESS CODE** box. Visit `#reset` to forget a saved code.
+(Only if you turn encryption back on: the page asks for the access code once;
+`#reset` forgets it.)
 
 ## Things that can go stale (and how you'll know)
 

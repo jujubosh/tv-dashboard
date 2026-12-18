@@ -7,13 +7,14 @@ Fetches:
   * one or more Google Photos shared-album links
 and packs them, plus the Ambient Weather API keys, into one JSON bundle.
 
-With DASH_PASSPHRASE set the bundle is AES-256-GCM encrypted (PBKDF2 key) and
-written to data/bundle.json. That's what GitHub Pages serves, so nobody can
-read your calendar or keys without the passphrase. The kiosk decrypts in the
-browser.
+The bundle is plain JSON. In GitHub Actions it goes to data/bundle.json, which
+the public site serves (so calendar entries, photo links and Ambient keys are
+readable by anyone with the URL: the owner chose that). Run locally, it goes
+to data/bundle.local.json (git-ignored) so local runs don't touch the
+committed file.
 
-Without a passphrase the bundle is written in plain text to
-data/bundle.local.json (git-ignored) for testing on your own network.
+Optional: with DASH_PASSPHRASE set, data/bundle.json is AES-256-GCM encrypted
+instead and the screen needs the passphrase once (#k=...).
 
 Configuration comes from environment variables, or from a .env file in the
 repo root (see .env.example):
@@ -49,7 +50,8 @@ from icalendar import Calendar
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 ENC_PATH = DATA_DIR / "bundle.json"
-PLAIN_PATH = DATA_DIR / "bundle.local.json"
+# in CI the plain bundle is the published one; locally it stays git-ignored
+PLAIN_PATH = DATA_DIR / ("bundle.json" if os.environ.get("GITHUB_ACTIONS") else "bundle.local.json")
 
 UA = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -239,7 +241,8 @@ def load_previous(passphrase: str | None) -> dict:
         if passphrase and ENC_PATH.exists():
             return json.loads(decrypt(json.loads(ENC_PATH.read_text()), passphrase))
         if not passphrase and PLAIN_PATH.exists():
-            return json.loads(PLAIN_PATH.read_text())
+            prev = json.loads(PLAIN_PATH.read_text())
+            return {} if "ct" in prev else prev   # an old encrypted bundle: start fresh
     except Exception as exc:
         print(f"note: previous bundle unreadable ({exc}); starting fresh", file=sys.stderr)
     return {}
@@ -298,8 +301,12 @@ def main() -> int:
             ENC_PATH.write_text(json.dumps(blob) + "\n")
             print(f"wrote {ENC_PATH.relative_to(ROOT)} (encrypted)")
     else:
-        PLAIN_PATH.write_text(json.dumps(bundle, ensure_ascii=False, indent=1) + "\n")
-        print(f"wrote {PLAIN_PATH.relative_to(ROOT)} (PLAIN TEXT, local testing only)")
+        out = json.dumps(bundle, ensure_ascii=False, indent=1) + "\n"
+        if PLAIN_PATH.exists() and PLAIN_PATH.read_text() == out:
+            print(f"{PLAIN_PATH.relative_to(ROOT)} unchanged")
+        else:
+            PLAIN_PATH.write_text(out)
+            print(f"wrote {PLAIN_PATH.relative_to(ROOT)} (plain text)")
 
     for e in bundle["errors"]:
         print(f"warning: {e}", file=sys.stderr)

@@ -24,18 +24,17 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r scripts/requirements.txt
-      - name: Build encrypted data bundle
+      - name: Build data bundle
         env:
           CAL_ICS_URLS: ${{ secrets.CAL_ICS_URLS }}
           PHOTOS_ALBUM_URLS: ${{ secrets.PHOTOS_ALBUM_URLS }}
           AMBIENT_API_KEY: ${{ secrets.AMBIENT_API_KEY }}
           AMBIENT_APP_KEY: ${{ secrets.AMBIENT_APP_KEY }}
           AMBIENT_MAC: ${{ secrets.AMBIENT_MAC }}
-          DASH_PASSPHRASE: ${{ secrets.DASH_PASSPHRASE }}
           DASH_TZ: America/New_York
         run: |
-          if [ -z "$DASH_PASSPHRASE" ]; then
-            echo "::warning::DASH_PASSPHRASE secret not set: deploying the site without calendar/photo/station data (use ?demo)"
+          if [ -z "$CAL_ICS_URLS" ]; then
+            echo "::warning::CAL_ICS_URLS secret not set: deploying the site without calendar/photo/station data (use ?demo)"
             exit 0
           fi
           python scripts/refresh_data.py
