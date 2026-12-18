@@ -555,7 +555,7 @@ async function windCompass(cv, o = {}) {
     const [ax, ay] = P(avg, R - ring - W * .005), [bx, by] = P(avg - 4, R - ring - W * .045), [qx, qy] = P(avg + 4, R - ring - W * .045);
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(qx, qy); ctx.fill();
   }
-  if (dir == null || spd == null || spd < 0.5) {
+  if (dir == null || spd == null || spd < 1) {
     ctx.font = F(.075); ctx.fillStyle = '#fff'; ctx.shadowColor = '#000'; ctx.shadowBlur = W * .02;
     ctx.fillText('CALM', cx, cy + W * .1); ctx.shadowBlur = 0;
   } else {
@@ -848,8 +848,10 @@ function startMusic(e) {
   }
   music.audio.play().then(() => (music.playing = true)).catch(() => (music.unlockTap = false));   // blocked until the first touch unless the kiosk allows autoplay
 }
-// Kiosk browsers that allow autoplay can still start late; try again when the page becomes visible.
+// No prompt, no tap needed: keep trying on our own until the browser lets it play
+// (Fully Kiosk with "Autoplay audio" on lets it start straight away).
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && startMusic());
+const musicRetry = setInterval(() => (music.playing || CFG.music?.enabled === false || QS.get('music') === 'off') ? clearInterval(musicRetry) : startMusic(), 4000);
 ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, startMusic));
 
 // ══════════════════════════════════════════════════════════════════

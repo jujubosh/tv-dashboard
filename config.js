@@ -45,7 +45,7 @@ window.DASH_CONFIG = {
   // Wind compass: centred on the station's coordinates from Ambient. If the
   // house isn't in the middle, set its exact lat/lon here (from Google Maps:
   // right-click the roof > copy the numbers). zoom 18 ≈ 240 m across, 19 ≈ 120 m.
-  home: { lat: null, lon: null, zoom: 18 },
+  home: { lat: 35.11090, lon: -81.05274, zoom: 19 },
 
   // Background music. Files live in music/. By default each screen starts on
   // a random track and then plays through the others ('shuffle'); set track
