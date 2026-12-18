@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Departures v2 · Split-Flap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Roboto+Mono:wght@500;700&display=swap">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: min(1vw, 1.7778vh); }
+:root { --amber: #ffc21a; --txt: #f3f1ea; --dim: #8c8a84; --green: #5fe07a; --red: #ff5a4f; --blue: #4fb3ff;
+  --tile: #1f2023; --tile2: #19191c; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; user-select: none; color: var(--txt); background: #0a0a0b;
+  font-family: 'Roboto Condensed', sans-serif; }
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none;   /* brushed-metal housing */
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px), radial-gradient(ellipse at 50% -20%, #34363b, #0a0a0b 65%); }
+[hidden] { display: none !important; }
+
+.wrap { position: relative; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 30%; grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1rem 1.2rem; padding: 1.2rem 1.4rem 1rem; }
+
+/* ── tiles ── */
+.f { display: inline-flex; gap: .12rem; }
+.f i { position: relative; display: inline-block; font-style: normal; text-align: center; color: var(--txt);
+  width: 1.32rem; height: 2.3rem; font: 700 1.8rem/2.3rem 'Roboto Mono', monospace; perspective: 8rem;
+  background: linear-gradient(var(--tile) 0 49.5%, #050505 49.5% 50.5%, var(--tile2) 50.5%); border-radius: .18rem;
+  box-shadow: inset 0 .08rem 0 rgba(255,255,255,.06), 0 .12rem .15rem rgba(0,0,0,.85); }
+.f i::after { /* the falling top flap */
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 50%; border-radius: .18rem .18rem 0 0;
+  background: linear-gradient(#303136, #222327); transform-origin: 50% 100%; transform: rotateX(90deg); backface-visibility: hidden; }
+.f i.flip::after { animation: fall .085s ease-in; }
+@keyframes fall { from { transform: rotateX(0); } to { transform: rotateX(-90deg); } }
+.f.amber i { color: var(--amber); } .f.green i { color: var(--green); } .f.red i { color: var(--red); }
+.f.dim i { color: var(--dim); } .f.blue i { color: var(--blue); }
+.f.s i { width: .98rem; height: 1.62rem; font-size: 1.22rem; line-height: 1.62rem; border-radius: .12rem; }
+.f.s { gap: .08rem; }
+.f.xl i { width: 3.1rem; height: 4.9rem; font-size: 3.9rem; line-height: 4.9rem; border-radius: .3rem; }
+.f.xl { gap: .2rem; }
+
+/* ── header ── */
+.head { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.6rem; padding: .6rem 1.2rem; background: #000;
+  border-radius: .5rem; box-shadow: inset 0 0 0 .15rem #26272b; }
+.pict { width: 4.6rem; height: 4.6rem; border-radius: .5rem; background: var(--amber); color: #000; display: grid; place-items: center; }
+.pict svg { width: 3.2rem; height: 3.2rem; }
+.head .t { line-height: 1; }
+.head .t b { display: block; font-weight: 800; font-size: 3.6rem; letter-spacing: .02em; color: var(--amber); }
+.head .t span { font-size: 1.4rem; letter-spacing: .3em; color: var(--dim); font-weight: 700; }
+.head .clock { margin-left: auto; display: flex; align-items: center; gap: 1.6rem; }
+.head .lbl { font-size: 1.05rem; letter-spacing: .25em; color: var(--dim); font-weight: 700; text-align: right; line-height: 1.5; }
+
+/* ── board ── */
+.board { position: relative; background: #111214; border-radius: .6rem; padding: .9rem 1.2rem 1rem;
+  box-shadow: inset 0 0 2.4rem #000, 0 .6rem 2rem rgba(0,0,0,.7); min-height: 0; overflow: hidden; }
+.page { position: absolute; inset: .9rem 1.2rem 1rem; display: none; flex-direction: column; }
+.page.active { display: flex; }
+.cap { display: grid; font-size: 1.05rem; letter-spacing: .22em; font-weight: 700; color: var(--amber); padding-bottom: .4rem;
+  border-bottom: 1px solid #26272b; margin-bottom: .45rem; column-gap: 1rem; }
+.rows { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+.r { display: grid; align-items: center; column-gap: 1rem; }
+/* column = tiles x tile pitch, so headers line up with the flaps */
+.dep { --p: 1.34rem; }
+.dep .f i { width: 1.24rem; }
+.dep .f { gap: .1rem; }
+.dep .cap, .dep .r { column-gap: .9rem; grid-template-columns: calc(var(--p)*6) calc(var(--p)*5) calc(var(--p)*6) minmax(0,1fr) calc(var(--p)*9 + 1.4rem); }
+.arr { --p: 1.44rem; }
+.arr .cap, .arr .r { grid-template-columns: calc(var(--p)*5) calc(var(--p)*16) calc(var(--p)*4) calc(var(--p)*7) calc(var(--p)*4); }
+.led { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .6rem; vertical-align: middle; background: #2a2b2e; }
+.led.on { background: var(--c); box-shadow: 0 0 .7rem var(--c); }
+.led.blink { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { background: #2a2b2e; box-shadow: none; } }
+.rem { display: flex; align-items: center; }
+.sec { font-size: 1.05rem; letter-spacing: .22em; font-weight: 700; color: var(--amber); margin: .7rem 0 .4rem; padding-bottom: .4rem; border-bottom: 1px solid #26272b; }
+
+/* month page */
+.mon-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.mgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: .4rem; }
+.mgrid .dw { text-align: left; font-size: 1rem; letter-spacing: .25em; font-weight: 700; color: var(--amber); padding-left: .2rem; }
+.mc { background: #0b0b0c; border-radius: .3rem; padding: .3rem .35rem; display: flex; flex-direction: column; gap: .18rem; min-height: 0; overflow: hidden;
+  box-shadow: inset 0 0 0 1px #1c1d20; }
+.mc.today { box-shadow: inset 0 0 0 .15rem var(--amber), 0 0 1rem rgba(255,194,26,.25); }
+.mc.past { opacity: .4; }
+.mc.other { opacity: .25; }
+.mc .top { display: flex; justify-content: space-between; align-items: center; }
+.mc .dots { display: flex; gap: .25rem; }
+.mc .dots i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 .4rem var(--c); }
+
+.pager { margin-left: 1rem; font-size: 1.05rem; letter-spacing: .22em; font-weight: 700; color: var(--dim); }
+
+/* ── side ── */
+.side { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1rem; min-height: 0; min-width: 0; }
+.ad { position: relative; overflow: hidden; border-radius: .6rem; background: #000; box-shadow: 0 .6rem 2rem rgba(0,0,0,.7); }
+.ad .l { position: absolute; inset: 0; display: flex; gap: .3rem; opacity: 0; transition: opacity 1.4s; }
+.ad .l.show { opacity: 1; }
+.ad img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+.ad .lb { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 2rem 1.3rem .9rem; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+.ad .lb small { display: block; font-size: 1rem; letter-spacing: .3em; color: var(--amber); font-weight: 700; }
+.ad .lb b { font-size: 2.2rem; font-weight: 800; }
+.now { background: #111214; border-radius: .6rem; padding: .9rem 1.2rem 1rem; box-shadow: inset 0 0 2.4rem #000; }
+.now .cap { display: flex; justify-content: space-between; }
+.now .big { display: flex; align-items: center; gap: 1rem; margin: .3rem 0 .6rem; }
+.now .kv { display: grid; grid-template-columns: 6.2rem 1fr; row-gap: .4rem; align-items: center; }
+.now .kv span { font-size: 1rem; letter-spacing: .2em; color: var(--dim); font-weight: 700; }
+
+/* ── footer: page tabs ── */
+.tabs { grid-column: 1 / -1; display: flex; gap: .6rem; align-items: center; }
+.tab { font-weight: 800; font-size: 1.15rem; letter-spacing: .2em; padding: .35rem 1rem; border-radius: .3rem; background: #1a1b1e; color: var(--dim); }
+.tab.on { background: var(--amber); color: #000; }
+.tabs .note { margin-left: auto; font-size: 1.05rem; letter-spacing: .15em; color: var(--dim); font-weight: 700; }
+.tabs .note.warn { color: var(--red); }
+.night { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; align-items: center; justify-content: center; }
+.night .f i { color: #4a4a4a; background: #0b0b0b; }
+.night .f i::after { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="head">
+    <div class="pict" id="pict"></div>
+    <div class="t"><b id="pgTitle">Departures</b><span id="pgSub">YOUR CALENDAR</span></div>
+    <div class="clock">
+      <div class="lbl">LOCAL TIME<br><span id="dateLbl"></span></div>
+      <span class="f xl amber" id="clk"></span>
+    </div>
+  </header>
+
+  <section class="board">
+    <div class="page dep" data-p="dep">
+      <div class="cap"><span>DATE</span><span>TIME</span><span>FLIGHT</span><span>DESTINATION</span><span>REMARKS</span></div>
+      <div class="rows" id="depRows"></div>
+    </div>
+    <div class="page arr" data-p="arr">
+      <div class="cap"><span>TIME</span><span>ARRIVING</span><span>TEMP</span><span>WIND</span><span>RAIN</span></div>
+      <div class="rows" id="arrRows" style="flex:1.35"></div>
+      <div class="sec">OUTLOOK · NEXT 5 DAYS</div>
+      <div class="rows" id="outRows"></div>
+    </div>
+    <div class="page mon" data-p="mon">
+      <div class="mon-head"><span class="f amber" id="monTitle"></span><span id="monLegend" style="display:flex;gap:1.4rem;font-weight:700;letter-spacing:.15em;font-size:1.05rem"></span></div>
+      <div class="mgrid" id="mgrid"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="ad"><div class="l" id="adA"></div><div class="l" id="adB"></div>
+      <div class="lb"><small>NOW BOARDING</small><b>Memories, Gate 1</b></div></div>
+    <section class="now">
+      <div class="cap"><span>CONDITIONS</span><span id="where"></span></div>
+      <div class="big"><span class="f xl amber" id="bigT"></span><span class="f" id="hiLo"></span></div>
+      <div class="kv" id="kv"></div>
+    </section>
+  </aside>
+
+  <footer class="tabs">
+    <span class="tab" data-tab="dep">DEPARTURES</span><span class="tab" data-tab="arr">ARRIVALS</span><span class="tab" data-tab="mon">THIS MONTH</span><span class="pager" id="depPager"></span>
+    <span class="note" id="note"></span>
+  </footer>
+</div>
+<div class="night" id="night" hidden><span class="f xl" id="nightClock"></span></div>
+
+<script>window.DASH_ROOT = '../../'; window.DASH_MUSIC = 1;</script>
+<script src="../../config.js"></script>
+<script src="../../core.js"></script>
+<script>
+const D = Dash, { S, $, num, esc } = D;
+
+// ══ split-flap engine ══
+// Each tile only rolls forward through the drum, like a real Solari unit.
+const DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:./-+%°\'&!?,#()';
+const ST = new WeakMap();
+const clean = (t, n) => String(t ?? '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .split('').map(c => DRUM.includes(c) ? c : ' ').join('').slice(0, n).padEnd(n);
+function flap(el, text, n, { fast = false } = {}) {
+  if (!el) return;
+  text = clean(text, n);
+  let st = ST.get(el);
+  if (!st || st.n !== n) { el.innerHTML = '<i> </i>'.repeat(n); st = { n, cur: ' '.repeat(n), timers: [] }; ST.set(el, st); }
+  st.timers.forEach(clearInterval); st.timers = [];
+  const tiles = el.children;
+  for (let i = 0; i < n; i++) {
+    const tile = tiles[i], target = DRUM.indexOf(text[i]);
+    let pos = DRUM.indexOf(tile.textContent || ' ');
+    if (pos === target) continue;
+    let steps = (target - pos + DRUM.length) % DRUM.length;
+    const cap = fast ? 3 : 5 + ((i * 7) % 9);        // short rolls, staggered across the row
+    if (steps > cap) pos = (target - cap + DRUM.length) % DRUM.length;
+    const delay = fast ? 0 : (i * 23) % 260;
+    setTimeout(() => {
+      const t = setInterval(() => {
+        pos = (pos + 1) % DRUM.length;
+        tile.textContent = DRUM[pos];
+        tile.classList.remove('flip'); void tile.offsetWidth; tile.classList.add('flip');
+        if (pos === target) clearInterval(t);
+      }, 85);
+      st.timers.push(t);
+    }, delay);
+  }
+  st.cur = text;
+}
+const blank = el => el.querySelectorAll('.f').forEach(f => [...f.children].forEach(t => (t.textContent = ' ')));
+const F = (cls = '') => `<span class="f ${cls}"></span>`;
+
+// ══ departures: calendar as flights ══
+const code = ev => {   // stable pseudo flight number per event title
+  let h = 7; for (const c of ev.t) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const cal = (ev.c != null ? (S.bundle?.calendars?.[ev.c]?.name || 'HM') : 'HM').replace(/[^A-Za-z]/g, '').toUpperCase().padEnd(2, 'X');
+  return `${cal[0]}${cal[cal.length > 1 ? 1 : 0]} ${100 + h % 900}`;
+};
+let depPage = 0, depList = [];
+const DEP_ROWS = 9;
+function buildDep() {
+  const now = Date.now(), today = D.startOfDay(new Date()), list = [];
+  for (let i = 0; i < 21; i++) {
+    const day = D.addDays(today, i);
+    for (const ev of D.eventsOn(day)) {
+      if (!ev.d && Date.parse(ev.e) < now) continue;
+      if (i > 0 && !ev.d && D.startOfDay(new Date(ev.s)) < day) continue;   // multi-day timed: list once
+      list.push({ ev, day, i });
+    }
+  }
+  depList = list.slice(0, DEP_ROWS * 3);
+}
+function renderDep() {
+  const host = $('depRows');
+  if (host.children.length !== DEP_ROWS)
+    host.innerHTML = Array.from({ length: DEP_ROWS }, () =>
+      `<div class="r">${F()}${F('amber')}${F('blue')}${F()}<span class="rem"><span class="led"></span>${F()}</span></div>`).join('');
+  const pages = Math.max(1, Math.ceil(depList.length / DEP_ROWS));
+  depPage %= pages;
+  $('depPager').textContent = pages > 1 && R.active === 'dep' ? `PAGE ${depPage + 1} OF ${pages}` : '';
+  const now = Date.now();
+  [...host.children].forEach((r, n) => {
+    const it = depList[depPage * DEP_ROWS + n], f = r.querySelectorAll('.f'), led = r.querySelector('.led');
+    if (!it) { f.forEach((x, k) => flap(x, '', [6, 5, 6, 17, 9][k])); led.className = 'led'; return; }
+    const { ev, day, i } = it, s = new Date(ev.s), mins = Math.round((s - now) / 60000);
+    let rem = 'SCHEDULED', cls = 'dim', ledc = '';
+    if (ev.d) { rem = i === 0 ? 'ALL DAY' : i === 1 ? 'TOMORROW' : 'SCHEDULED'; cls = i === 0 ? 'green' : 'dim'; ledc = i === 0 ? 'var(--green)' : ''; }
+    else if (i === 0) {
+      if (mins <= 0) { rem = 'DEPARTED'; cls = 'dim'; }
+      else if (mins <= 30) { rem = 'BOARDING'; cls = 'amber'; ledc = 'var(--amber)'; led.classList.add('blink'); }
+      else if (mins <= 90) { rem = `IN ${mins} MIN`; cls = 'amber'; ledc = 'var(--amber)'; }
+      else { rem = 'ON TIME'; cls = 'green'; ledc = 'var(--green)'; }
+    } else if (i === 1) rem = 'TOMORROW';
+    if (/cancel/i.test(ev.t)) { rem = 'CANCELLED'; cls = 'red'; ledc = 'var(--red)'; }
+    led.className = 'led' + (ledc ? ' on' : '') + (rem === 'BOARDING' ? ' blink' : '');
+    led.style.setProperty('--c', ledc);
+    const dateTxt = i === 0 ? 'TODAY' : `${D.DAYS[day.getDay()]} ${day.getDate()}`;
+    flap(f[0], dateTxt, 6);
+    flap(f[1], ev.d ? '' : `${D.pad2(s.getHours())}:${D.pad2(s.getMinutes())}`, 5);
+    flap(f[2], code(ev), 6);
+    flap(f[3], ev.t, 17);
+    f[4].className = `f ${cls}`; flap(f[4], rem, 9);
+  });
+}
+
+// ══ arrivals: the weather ══
+function renderArr() {
+  const host = $('arrRows'), hrs = D.hourly(12).filter((_, k) => k % 2 === 0).slice(0, 6);
+  if (host.children.length !== 6) host.innerHTML = Array.from({ length: 6 }, () => `<div class="r">${F('amber')}${F()}${F('amber')}${F()}${F('blue')}</div>`).join('');
+  [...host.children].forEach((r, n) => {
+    const h = hrs[n], f = r.querySelectorAll('.f');
+    if (!h) return;
+    flap(f[0], `${D.pad2(h.t.getHours())}:00`, 5);
+    flap(f[1], D.WMO_CARD[h.code] || '', 16);
+    flap(f[2], `${num(h.temp)}°`, 4);
+    flap(f[3], hourWind(h.t), 7);
+    flap(f[4], `${h.pop ?? 0}%`, 4);
+  });
+  const d = S.wx?.daily, out = $('outRows');
+  if (!d) return;
+  if (out.children.length !== 5) out.innerHTML = Array.from({ length: 5 }, () => `<div class="r">${F('amber')}${F()}${F('amber')}${F()}${F('blue')}</div>`).join('');
+  [...out.children].forEach((r, n) => {
+    const i = n + 1, day = new Date(d.time[i] + 'T12:00'), f = r.querySelectorAll('.f');
+    flap(f[0], D.DAYS[day.getDay()], 5);
+    flap(f[1], D.WMO_CARD[d.weather_code[i]] || '', 16);
+    flap(f[2], `${num(d.temperature_2m_max[i])}°`, 4);
+    flap(f[3], `LO ${num(d.temperature_2m_min[i])}°`, 7);
+    flap(f[4], `${d.precipitation_probability_max?.[i] ?? 0}%`, 4);
+  });
+}
+function hourWind(t) {
+  const h = S.wx?.hourly;
+  if (!h?.wind_speed_10m) return '';
+  const i = h.time.findIndex(x => new Date(x).getTime() === t.getTime());
+  if (i < 0) return '';
+  const w = h.wind_speed_10m[i];
+  return w < 1 ? 'CALM' : `${D.compass(h.wind_direction_10m?.[i] ?? 0)} ${num(w)}`;
+}
+
+// ══ month board ══
+function renderMon() {
+  if (!S.bundle?.events) return;
+  const M = D.monthModel(new Date(), 0), g = $('mgrid');
+  flap($('monTitle'), `${D.MONTHS_FULL[M.month]} ${M.year}`, 13);
+  const cals = S.bundle.calendars || [];
+  $('monLegend').innerHTML = cals.length > 1 ? cals.map(c => `<span><span class="led on" style="--c:${esc(c.color)}"></span>${esc(c.name.toUpperCase())}</span>`).join('') : '';
+  const days = M.weeks.flatMap(w => w.days);
+  if (g.dataset.n !== String(days.length)) {
+    g.dataset.n = days.length;
+    g.style.gridTemplateRows = `auto repeat(${M.weeks.length}, minmax(0,1fr))`;
+    g.innerHTML = D.DAYS.map(x => `<div class="dw">${x}</div>`).join('') + days.map(() =>
+      `<div class="mc"><div class="top">${F()}<span class="dots"></span>${F('s amber')}</div>${F('s')}${F('s dim')}</div>`).join('');
+  }
+  [...g.querySelectorAll('.mc')].forEach((c, k) => {
+    const d = days[k], evs = D.eventsOn(d.date), f = c.querySelectorAll('.f');
+    c.className = 'mc' + (d.isToday ? ' today' : '') + (d.isPast && !d.isToday ? ' past' : '') + (d.inMonth ? '' : ' other');
+    flap(f[0], D.pad2(d.date.getDate()), 2);
+    flap(f[1], !d.isPast && d.fc ? `${num(d.fc.hi)}°` : '', 3);
+    flap(f[2], evs[0]?.t || '', 8);
+    flap(f[3], evs.length > 2 ? `+${evs.length - 1} MORE` : evs[1]?.t || '', 8);
+    c.querySelector('.dots').innerHTML = evs.slice(0, 4).map(ev => `<i style="--c:${esc(D.calColor(ev))}"></i>`).join('');
+  });
+}
+
+// ══ conditions + photos ══
+function renderNow() {
+  const c = D.current();
+  if (c.temp == null) return;
+  $('where').textContent = (S.stationInfo.name || S.locName || '').toUpperCase();
+  flap($('bigT'), `${num(c.temp)}°`.padStart(4), 4);
+  const fc = D.forecastFor(new Date());
+  flap($('hiLo'), fc ? `${num(fc.hi)}/${num(fc.lo)}` : '', 5);
+  const kv = $('kv');
+  if (!kv.children.length) kv.innerHTML = ['SKY', 'WIND', 'HUMID', 'FEELS'].map(l => `<span>${l}</span>${F()}`).join('');
+  const f = kv.querySelectorAll('.f');
+  flap(f[0], D.WMO_CARD[c.code] || '', 12);
+  flap(f[1], c.wind < 1 ? 'CALM' : `${D.compass(c.dir)} ${num(c.wind)} MPH`, 12);
+  flap(f[2], `${num(c.hum)}%`, 12);
+  flap(f[3], `${num(c.feels)}°`, 12);
+  const n = $('note');
+  n.textContent = c.fromStation ? `LIVE FROM ${(S.stationInfo.name || 'BACKYARD').toUpperCase()} STATION` : S.station ? 'STATION OFFLINE · FORECAST DATA' : 'FORECAST DATA';
+  n.className = 'note' + (S.station && !c.fromStation ? ' warn' : '');
+}
+let slot = 0, front = false;
+function nextPhoto() {
+  const slots = S.photoSlots;
+  if (!slots.length) return;
+  const s = slots[slot++ % slots.length], urls = s.map(p => D.photoUrl(p.u, s.length > 1 ? 450 : 900, 800));
+  Promise.all(urls.map(u => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = u; }))).then(() => {
+    front = !front;
+    const a = $(front ? 'adA' : 'adB'), b = $(front ? 'adB' : 'adA');
+    a.innerHTML = urls.map(u => `<img src="${u}" alt="">`).join(''); a.classList.add('show'); b.classList.remove('show');
+  }).catch(() => {});
+}
+
+// ══ pages ══
+const PLANE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+const LAND = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 19h19v2h-19zM19.3 15.6c.8.2 1.6-.3 1.8-1.1.2-.8-.3-1.6-1.1-1.8l-5.3-1.4L12 3.5 10.1 3l.4 7.3-5-1.3-1.4-2.4-1.4-.4v5.2z"/></svg>';
+const CAL = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm-2 7v10h14V9zm2 2h3v3H7z"/></svg>';
+const PAGES = {
+  dep: { title: 'Departures', sub: 'YOUR CALENDAR', icon: PLANE, render: renderDep },
+  arr: { title: 'Arrivals', sub: 'WEATHER, HOUR BY HOUR', icon: LAND, render: renderArr },
+  mon: { title: 'This Month', sub: 'ALL FLIGHTS BY DATE', icon: CAL, render: renderMon },
+};
+const R = D.rotator({
+  slides: [{ id: 'dep', secs: 16 }, { id: 'arr', secs: 12 }, { id: 'dep', secs: 16 }, { id: 'mon', secs: 22 }],
+  el: id => document.querySelector(`[data-p="${id}"]`), exitMs: 0,
+  available: id => id === 'arr' ? !!S.wx : !!S.bundle?.events,
+  onShow(id) {
+    const P = PAGES[id];
+    $('pgTitle').textContent = P.title; $('pgSub').textContent = P.sub; $('pict').innerHTML = P.icon;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === id));
+    $('depPager').textContent = '';
+    if (id === 'dep') { buildDep(); depPage++; depPage = depPage % Math.max(1, Math.ceil(depList.length / DEP_ROWS)); }
+    blank(document.querySelector(`[data-p="${id}"]`));   // the whole board rolls over on each page
+    P.render();
+  },
+});
+document.querySelector('.tabs').addEventListener('pointerup', e => {
+  const id = e.target.dataset?.tab;
+  if (!id) return;
+  e.stopPropagation();
+  const i = R.seq.findIndex(s => s.id === id);
+  if (i >= 0) R.go(i - R.index);
+});
+
+let lastMin = -1;
+D.on('tick', now => {
+  $('dateLbl').textContent = `${D.DAYS[now.getDay()]} ${D.MONTHS[now.getMonth()]} ${now.getDate()}`;
+  const night = D.isNight(now);
+  $('night').hidden = !night;
+  if (now.getMinutes() !== lastMin) {
+    lastMin = now.getMinutes();
+    const hm = `${D.pad2(now.getHours())}:${D.pad2(now.getMinutes())}`;
+    flap($('clk'), hm, 5, { fast: true });
+    if (night) flap($('nightClock'), hm, 5, { fast: true });
+    else if (R.active === 'dep') { buildDep(); renderDep(); }   // remarks count down by the minute
+  }
+});
+D.on('weather', () => { renderNow(); if (R.active === 'arr') renderArr(); });
+D.on('history', renderNow);
+D.on('bundle', () => { buildDep(); if (R.active) PAGES[R.active].render(); });
+$('night').addEventListener('pointerup', D.wake);
+(async () => {
+  if (!await D.start()) return;
+  buildDep(); depPage = -1;
+  D.tapZones($('app'), { next: () => R.go(1), prev: () => R.go(-1), toggle: () => R.setPaused(!R.paused) });
+  nextPhoto(); setInterval(nextPhoto, D.CFG.photoSecs * 1250);
+  R.start();
+})();
+</script>
+</body>
+</html>

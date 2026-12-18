@@ -297,7 +297,7 @@ async function fetchForecast() {
   const q = [
     `latitude=${S.lat}`, `longitude=${S.lon}`,
     'current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,uv_index,is_day,dew_point_2m',
-    'hourly=temperature_2m,weather_code,precipitation_probability,is_day',
+    'hourly=temperature_2m,weather_code,precipitation_probability,is_day,wind_speed_10m,wind_direction_10m',
     'daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,daylight_duration,wind_speed_10m_max,wind_direction_10m_dominant',
     'temperature_unit=fahrenheit', 'wind_speed_unit=mph', 'precipitation_unit=inch', 'timezone=auto', 'forecast_days=10',
   ].join('&');

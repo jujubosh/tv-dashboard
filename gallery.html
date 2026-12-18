@@ -23,7 +23,7 @@ p.lead { color: #8b90a0; margin-bottom: 22px; }
 </head>
 <body>
 <h1>Dashboard themes</h1>
-<p class="lead">All six themes use the same live data. On the screen, open one full-size and bookmark it (or set it as the Fully Kiosk start URL).</p>
+<p class="lead">All themes use the same live data. On the screen, open one full-size and bookmark it (or set it as the Fully Kiosk start URL).</p>
 <div class="toggle" id="toggle"></div>
 <div class="grid" id="grid"></div>
 <script>
@@ -34,6 +34,7 @@ const THEMES = [
   ["80s Synthwave", 'themes/80s/', 'Neon grid, chrome type, VHS photos, dark radar. Music: Miami 1987 synthwave.'],
   ['Teletext', 'themes/teletext/', 'Ceefax-style pages with fastext buttons and pixel photos. Music: jazz-hop.'],
   ['Split-Flap', 'themes/splitflap/', 'Airport departures board for the calendar and forecast. Music: Weather Channel jazz.'],
+  ['Split-Flap v2', 'themes/splitflap2/', 'Board flips between Departures (events), Arrivals (hourly weather) and a month board. Music: Weather Channel jazz.'],
 ];
 const demo = new URLSearchParams(location.search).has('demo');
 document.getElementById('toggle').innerHTML = demo
