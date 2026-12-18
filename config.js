@@ -42,7 +42,19 @@ window.DASH_CONFIG = {
   // back to Open-Meteo for current conditions.
   stationStaleMins: 20,
 
-  // Background music (drop a music.mp3 next to index.html). In Fully
-  // Kiosk, also enable Web Content Settings > Autoplay Audio.
-  music: false,
+  // Background music. Files live in music/. Each theme has a default
+  // track (90s = 1, modern = 2, 80s = 3 ...); set track here to force
+  // one everywhere, or 'shuffle'. Any screen can override with
+  // ?music=2, ?music=shuffle or ?music=off. In Fully Kiosk enable
+  // Web Content Settings > Autoplay Audio, or tap the screen once.
+  music: {
+    enabled: true,
+    track: null,   // null = each theme's own pick
+    volume: 0.35,
+    tracks: [
+      { name: 'Weather Channel Jazz', file: 'track1.mp3' },
+      { name: 'Rainy Night Jazz-Hop', file: 'track2.mp3' },
+      { name: 'Miami 1987 Synthwave', file: 'track3.mp3' },
+    ],
+  },
 };

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Departures · Split-Flap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Roboto+Mono:wght@500&display=swap">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: min(1vw, 1.7778vh); }
+:root { --amber: #ffc21a; --board: #121314; --tile: #1d1e20; --tile2: #18191b; --txt: #f3f1ea; --green: #5fe07a; --red: #ff5a4f; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; user-select: none; color: var(--txt);
+  background: radial-gradient(ellipse at 50% 0%, #2b2d31, #0b0c0d 70%); font-family: 'Roboto Condensed', sans-serif; }
+[hidden] { display: none !important; }
+.wrap { height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 31%; grid-template-rows: auto 1fr; gap: 1.2rem 1.4rem; padding: 1.4rem 1.6rem; }
+.sign { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.6rem; background: var(--amber); color: #111; border-radius: .4rem; padding: .5rem 1.4rem; }
+.sign .icon { width: 3.4rem; height: 3.4rem; border: .35rem solid #111; border-radius: .4rem; display: grid; place-items: center; font-size: 2.2rem; font-weight: 700; }
+.sign h1 { font-size: 3.2rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.sign .fr { margin-left: auto; font-size: 1.6rem; font-weight: 700; text-align: right; line-height: 1.1; text-transform: uppercase; }
+.sign .fr small { display: block; font-weight: 500; font-size: 1.2rem; opacity: .7; }
+.board { background: var(--board); border-radius: .6rem; padding: 1rem 1.3rem; box-shadow: inset 0 0 2rem #000, 0 .6rem 2rem rgba(0,0,0,.6); display: flex; flex-direction: column; min-height: 0; }
+.cap { display: flex; font-size: 1.15rem; letter-spacing: .25em; color: var(--amber); font-weight: 700; padding: 0 0 .4rem; border-bottom: 1px solid #2a2b2e; margin-bottom: .4rem; }
+.rows { flex: 1; display: flex; flex-direction: column; justify-content: space-around; min-height: 0; }
+.r { display: flex; align-items: center; gap: 1.1rem; }
+.f { display: inline-flex; gap: .14rem; }
+.f i { font-style: normal; display: inline-block; width: 1.36rem; height: 2.4rem; text-align: center; font: 700 1.85rem/2.4rem 'Roboto Mono', monospace;
+  background: linear-gradient(var(--tile) 0 49%, #050505 49% 51%, var(--tile2) 51%); border-radius: .2rem; color: var(--txt);
+  box-shadow: inset 0 .1rem 0 rgba(255,255,255,.05), 0 .1rem .15rem rgba(0,0,0,.8); }
+.f i.flip { animation: flap .07s linear; }
+@keyframes flap { 0% { transform: scaleY(1); } 50% { transform: scaleY(.15); filter: brightness(1.6); } 100% { transform: scaleY(1); } }
+.f.amber i { color: var(--amber); }
+.f.green i { color: var(--green); }
+.f.red i { color: var(--red); }
+.f.dim i { color: #8c8a84; }
+.dot { width: .9rem; height: .9rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 .6rem var(--c); flex-shrink: 0; }
+.big .f i { width: 4.4rem; height: 7rem; font-size: 5.4rem; line-height: 7rem; }
+.side { min-width: 0; display: grid; grid-template-rows: 1fr auto; gap: 1.2rem; min-height: 0; }
+.ad { position: relative; overflow: hidden; border-radius: .6rem; background: #000; box-shadow: 0 .6rem 2rem rgba(0,0,0,.6); }
+.ad .l { position: absolute; inset: 0; display: flex; gap: .3rem; opacity: 0; transition: opacity 1.2s; }
+.ad .l.show { opacity: 1; }
+.ad img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+.ad .lb { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 1.2rem 1.4rem .8rem; font-weight: 700; font-size: 1.4rem; letter-spacing: .2em;
+  background: linear-gradient(transparent, rgba(0,0,0,.75)); color: var(--amber); }
+.now-board .rows { gap: .6rem; }
+.lbl { font-size: 1.1rem; letter-spacing: .2em; color: #8c8a84; font-weight: 700; width: 9rem; }
+.left { display: grid; grid-template-rows: 1.55fr 1fr; gap: 1.2rem; min-height: 0; }
+.night { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; align-items: center; justify-content: center; }
+.night .f i { color: #555; background: #0b0b0b; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="sign"><div class="icon">⌂</div><h1 id="signTitle">Home Departures</h1>
+    <div class="fr"><span id="signTime"></span><small id="signDate"></small></div></div>
+  <div class="left">
+    <section class="board">
+      <div class="cap"><span style="width:5.6rem">DAY</span><span style="width:9.6rem">TIME</span><span style="flex:1">EVENT</span><span style="width:11.9rem">STATUS</span></div>
+      <div class="rows" id="dep"></div>
+    </section>
+    <section class="board">
+      <div class="cap"><span style="width:5.6rem">DAY</span><span style="width:21.9rem">FORECAST</span><span style="width:7.1rem">HIGH</span><span style="width:7.1rem">LOW</span><span>RAIN</span></div>
+      <div class="rows" id="wx"></div>
+    </section>
+  </div>
+  <div class="side">
+    <div class="ad"><div class="l" id="adA"></div><div class="l" id="adB"></div><div class="lb">FROM THE FAMILY ALBUM</div></div>
+    <section class="board now-board">
+      <div class="cap">CONDITIONS AT <span id="where" style="margin-left:.6em"></span></div>
+      <div class="r big" style="justify-content:center;margin:.4rem 0 .6rem"><span class="f amber" id="bigT"></span></div>
+      <div class="rows" id="now"></div>
+    </section>
+  </div>
+</div>
+<div class="night" id="night" hidden><div class="big"><span class="f" id="nightClock"></span></div></div>
+
+<script>window.DASH_ROOT = '../../'; window.DASH_MUSIC = 1;</script>
+<script src="../../config.js"></script>
+<script src="../../core.js"></script>
+<script>
+const D = Dash, { S, $, num, esc } = D;
+// Solari drum order: each flap only moves forward through this list
+const DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:./-+%°\'&!?,#()';
+const flaps = new Map();   // el -> {cur: string}
+
+// flap(el, text, len): draws `len` tiles in el and rolls each tile to its new letter.
+function flap(el, text, len) {
+  text = String(text ?? '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .split('').map(ch => DRUM.includes(ch) ? ch : ' ').join('').slice(0, len).padEnd(len);
+  let st = flaps.get(el);
+  if (!st || st.len !== len) {
+    el.innerHTML = '<i></i>'.repeat(len);
+    st = { len, cur: ' '.repeat(len), timers: [] };
+    flaps.set(el, st);
+  }
+  st.timers.forEach(clearInterval); st.timers = [];
+  const tiles = el.children, cur = st.cur;
+  for (let i = 0; i < len; i++) {
+    if (cur[i] === text[i]) { tiles[i].textContent = text[i]; continue; }
+    let pos = DRUM.indexOf(cur[i]), target = DRUM.indexOf(text[i]);
+    let steps = (target - pos + DRUM.length) % DRUM.length;
+    steps = Math.min(steps, 6 + (i % 7));   // keep the roll short, but staggered
+    pos = (target - steps + DRUM.length) % DRUM.length;
+    const t = setInterval(() => {
+      pos = (pos + 1) % DRUM.length;
+      tiles[i].textContent = DRUM[pos];
+      tiles[i].classList.remove('flip'); void tiles[i].offsetWidth; tiles[i].classList.add('flip');
+      if (pos === target) clearInterval(t);
+    }, 70);
+    st.timers.push(t);
+  }
+  st.cur = text;   // where it will land
+}
+function row(cells) {   // cells: [{w, cls, id, dot}]
+  return `<div class="r">${cells.map(c => c.dot ? `<span class="dot" style="--c:${esc(c.dot)}"></span>` : `<span class="f ${c.cls || ''}" data-k="${c.k}" data-w="${c.w}"></span>`).join('')}</div>`;
+}
+function buildRows(host, n, spec) {
+  if (host.children.length === n) return;
+  host.innerHTML = Array.from({ length: n }, (_, i) => row(spec.map(c => ({ ...c, k: `${c.k}${i}` })))).join('');
+}
+const cell = (host, k) => host.querySelector(`[data-k="${k}"]`);
+
+function renderDep() {
+  if (!S.bundle?.events) return;
+  const host = $('dep'), N = 8;
+  buildRows(host, N, [{ k: 'dy', w: 3 }, { k: 'tm', w: 5, cls: 'amber' }, { k: 'dot', dot: '#000' }, { k: 'ev', w: 19 }, { k: 'st', w: 8 }]);
+  const now = Date.now(), today = D.startOfDay(new Date()), list = [];
+  for (let i = 0; i < 14 && list.length < N; i++) {
+    const day = D.addDays(today, i);
+    for (const ev of D.eventsOn(day)) {
+      if (!ev.d && Date.parse(ev.e) < now) continue;
+      list.push({ ev, day, i });
+      if (list.length >= N) break;
+    }
+  }
+  [...host.children].forEach((r, n) => {
+    const it = list[n];
+    const dotEl = r.querySelector('.dot');
+    if (!it) { ['dy', 'tm', 'ev', 'st'].forEach(k => flap(cell(host, k + n), '', +cell(host, k + n).dataset.w)); dotEl.style.setProperty('--c', 'transparent'); return; }
+    const { ev, day, i } = it, s = Date.parse(ev.s), mins = Math.round((s - now) / 60000);
+    let st = i === 0 ? 'TODAY' : i === 1 ? 'TOMORROW' : `${i} DAYS`, stCls = 'dim';
+    if (!ev.d && i === 0) {
+      if (s <= now) { st = 'NOW'; stCls = 'green'; }
+      else if (mins <= 60) { st = `${mins} MIN`; stCls = 'amber'; }
+      else { st = 'ON TIME'; stCls = 'green'; }
+    }
+    if (ev.d && i === 0) { st = 'ALL DAY'; stCls = 'green'; }
+    const d = new Date(s);
+    const tm = ev.d ? '' : `${D.pad2(d.getHours())}:${D.pad2(d.getMinutes())}`;   // boards run on 24-hour time
+    flap(cell(host, 'dy' + n), i === 0 ? 'TDY' : D.DAYS[day.getDay()], 3);
+    flap(cell(host, 'tm' + n), tm, 5);
+    flap(cell(host, 'ev' + n), ev.t, 19);
+    const sc = cell(host, 'st' + n); sc.className = `f ${stCls}`; flap(sc, st, 8);
+    dotEl.style.setProperty('--c', D.calColor(ev));
+  });
+}
+function renderWx() {
+  const d = S.wx?.daily, host = $('wx');
+  if (d) {
+    buildRows(host, 5, [{ k: 'dy', w: 3 }, { k: 'cd', w: 14 }, { k: 'hi', w: 4, cls: 'amber' }, { k: 'lo', w: 4 }, { k: 'pp', w: 4 }]);
+    [...host.children].forEach((r, n) => {
+      const i = n + 1, day = new Date(d.time[i] + 'T12:00'), pop = d.precipitation_probability_max?.[i] ?? 0;
+      flap(cell(host, 'dy' + n), D.DAYS[day.getDay()], 3);
+      flap(cell(host, 'cd' + n), D.WMO_CARD[d.weather_code[i]] || '', 14);
+      flap(cell(host, 'hi' + n), `${num(d.temperature_2m_max[i])}°`, 4);
+      flap(cell(host, 'lo' + n), `${num(d.temperature_2m_min[i])}°`, 4);
+      const pc = cell(host, 'pp' + n); pc.className = `f ${pop >= 50 ? 'amber' : 'dim'}`; flap(pc, `${pop}%`, 4);
+    });
+  }
+  const c = D.current();
+  if (c.temp == null) return;
+  $('where').textContent = (S.stationInfo.name || S.locName || '').toUpperCase();
+  flap($('bigT'), `${num(c.temp)}°`, 4);
+  const nh = $('now');
+  if (!nh.children.length) nh.innerHTML = ['SKY', 'WIND', 'HUMIDITY', 'FEELS'].map((l, i) =>
+    `<div class="r"><span class="lbl">${l}</span><span class="f" data-k="n${i}"></span></div>`).join('');
+  flap(cell(nh, 'n0'), D.WMO_CARD[c.code] || '', 11);
+  flap(cell(nh, 'n1'), c.wind < 1 ? 'CALM' : `${D.compass(c.dir)} ${num(c.wind)} MPH`, 11);
+  flap(cell(nh, 'n2'), `${num(c.hum)}%`, 11);
+  flap(cell(nh, 'n3'), `${num(c.feels)}°${c.fromStation ? '' : ' MODEL'}`, 11);
+}
+
+let slot = 0, front = false;
+function nextPhoto() {
+  const slots = S.photoSlots;
+  if (!slots.length) return;
+  const s = slots[slot++ % slots.length], urls = s.map(p => D.photoUrl(p.u, s.length > 1 ? 400 : 800, 700));
+  Promise.all(urls.map(u => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = u; }))).then(() => {
+    front = !front;
+    const a = $(front ? 'adA' : 'adB'), b = $(front ? 'adB' : 'adA');
+    a.innerHTML = urls.map(u => `<img src="${u}" alt="">`).join(''); a.classList.add('show'); b.classList.remove('show');
+  }).catch(() => {});
+}
+
+let lastMin = -1;
+D.on('tick', now => {
+  $('signTime').textContent = D.clock12(now);
+  $('signDate').textContent = `${D.DAYS_FULL[now.getDay()]} ${D.MONTHS[now.getMonth()]} ${now.getDate()}`;
+  const night = D.isNight(now);
+  $('night').hidden = !night;
+  if (now.getMinutes() !== lastMin) {
+    lastMin = now.getMinutes();
+    if (night) flap($('nightClock'), `${now.getHours() % 12 || 12}:${D.pad2(now.getMinutes())}`, 5);
+    else renderDep();   // statuses count down by the minute
+  }
+});
+D.on('weather', renderWx); D.on('history', renderWx);
+D.on('bundle', renderDep);
+$('night').addEventListener('pointerup', D.wake);
+(async () => {
+  if (!await D.start()) return;
+  $('signTitle').textContent = `${(S.locName || D.CFG.locationName || 'Home').split(',')[0]} Departures`;
+  nextPhoto(); setInterval(nextPhoto, D.CFG.photoSecs * 1250);
+})();
+</script>
+</body>
+</html>

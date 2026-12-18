@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Home · Modern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: min(1vw, 1.7778vh); }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: #0b0c0f; color: #f1f2f5;
+  font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; }
+:root { --card: #15171c; --line: #23262e; --muted: #8b90a0; --accent: #6c9cff; --warm: #ffb36b; --cool: #7cc4ff; }
+[hidden] { display: none !important; }
+
+.wrap { display: grid; grid-template-columns: 1fr 41%; gap: 1.2rem; height: 100vh; padding: 1.2rem; }
+.card { background: var(--card); border-radius: 1.6rem; overflow: hidden; position: relative; }
+
+/* ── calendar ── */
+.cal { display: flex; flex-direction: column; padding: 1.6rem 1.6rem 1.2rem; }
+.cal-head { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+.cal-head h1 { font-size: 2.6rem; font-weight: 600; letter-spacing: -.03em; }
+.cal-head h1 span { color: var(--muted); font-weight: 300; }
+.legend { margin-left: auto; display: flex; gap: 1.2rem; font-size: 1rem; color: var(--muted); }
+.legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--c); margin-right: .4rem; }
+.dow { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); font-size: .95rem; color: var(--muted);
+  font-weight: 500; letter-spacing: .08em; padding: 0 .2rem .5rem; }
+.dow div { padding-left: .6rem; }
+.weeks { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.wk { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); row-gap: .2rem;
+  border-bottom: 1px solid var(--line); }
+.wk.past { flex: .55; }
+.cell { border-left: 1px solid var(--line); }
+.cell:first-child { border-left: 0; }
+.cell.today { background: rgba(108,156,255,.08); }
+.num { display: flex; align-items: center; justify-content: space-between; padding: .45rem .6rem .1rem; z-index: 1; min-width: 0; }
+.num b { font-size: 1.2rem; font-weight: 500; width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 50%; }
+.num.other b { color: #4a4e5a; }
+.num.today b { background: var(--accent); color: #fff; font-weight: 700; }
+.wk.past .num b { color: #5a5f6c; font-size: 1rem; height: 1.6rem; }
+.num .fc { font-size: .95rem; color: var(--muted); display: flex; align-items: center; gap: .25rem; }
+.num .fc .wxi { width: 1.35rem; height: 1.35rem; stroke-width: 4; }
+.bar { z-index: 1; margin: 0 .35rem; padding: .12rem .6rem; border-radius: .5rem; font-size: 1rem; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--cbg); color: #fff; min-width: 0; }
+.bar.contL { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.bar.contR { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.list { z-index: 1; min-height: 0; overflow: hidden; padding: .15rem .55rem .4rem; display: flex; flex-direction: column; gap: .2rem; }
+.ev { font-size: 1rem; line-height: 1.3; color: #d9dbe2; flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; }
+.ev::before { content: ''; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c); margin-right: .4rem; vertical-align: .1rem; }
+.ev .t { color: var(--muted); }
+.ev.more { color: var(--accent); font-weight: 500; }
+.ev.more::before { display: none; }
+.wk.past .bar, .wk.past .list { opacity: .45; }
+.wk.past .ev { -webkit-line-clamp: 1; font-size: .9rem; }
+
+/* ── right column ── */
+.side { display: grid; grid-template-rows: 31% 1fr 22%; gap: 1.2rem; min-height: 0; }
+.now { display: grid; grid-template-columns: 1fr auto; padding: 1.6rem 1.8rem; }
+.clock { font-size: 6.6rem; font-weight: 200; letter-spacing: -.04em; line-height: 1; }
+.clock small { font-size: 2rem; font-weight: 300; color: var(--muted); margin-left: .5rem; letter-spacing: 0; }
+.date { font-size: 1.55rem; color: var(--muted); margin-top: .5rem; font-weight: 400; }
+.next { margin-top: 1.4rem; font-size: 1.25rem; color: #d9dbe2; display: flex; gap: .6rem; align-items: center; }
+.next .pill { background: rgba(108,156,255,.15); color: var(--accent); border-radius: 99rem; padding: .2rem .8rem; font-weight: 600; font-size: 1.05rem; }
+.wx { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+.wx-top { display: flex; align-items: center; gap: .8rem; }
+.wx-top .wxi { width: 4.6rem; height: 4.6rem; color: var(--warm); stroke-width: 2.5; }
+.temp { font-size: 6rem; font-weight: 300; letter-spacing: -.05em; line-height: 1; }
+.cond { font-size: 1.4rem; color: #d9dbe2; margin-top: .3rem; }
+.sub { font-size: 1.1rem; color: var(--muted); margin-top: .2rem; }
+.chips { display: flex; gap: .5rem; margin-top: auto; flex-wrap: wrap; justify-content: flex-end; }
+.chip { background: #1e2128; border-radius: 99rem; padding: .3rem .8rem; font-size: 1rem; color: #cfd2da; }
+.chip b { color: #fff; font-weight: 600; }
+.src { font-size: .9rem; color: var(--muted); margin-top: .5rem; display: flex; gap: .4rem; align-items: center; }
+.src i { width: .55rem; height: .55rem; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 .6rem #3ddc84; }
+.src.off i { background: var(--warm); box-shadow: 0 0 .6rem var(--warm); }
+
+.photo { background: #000; }
+.ph-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; display: flex; gap: .4rem; }
+.ph-layer.show { opacity: 1; }
+.ph-layer img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+.ph-layer.show img { animation: kb 30s ease-out forwards; }
+@keyframes kb { from { transform: scale(1.0); } to { transform: scale(1.07); } }
+
+.fc-card { padding: 1.2rem 1.4rem; display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; }
+.day { text-align: center; }
+.day .d { font-size: 1.05rem; color: var(--muted); font-weight: 500; }
+.day .wxi { width: 3rem; height: 3rem; margin: .5rem auto; display: block; color: #d9dbe2; stroke-width: 3; }
+.day .hl { font-size: 1.35rem; font-weight: 600; }
+.day .hl span { color: var(--muted); font-weight: 400; }
+.day .p { font-size: .9rem; color: var(--cool); height: 1.1rem; }
+
+.alert { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 10; background: #3a2412;
+  color: var(--warm); border: 1px solid #6b4220; border-radius: 99rem; padding: .4rem 1.2rem; font-size: 1.1rem; font-weight: 500; }
+.night { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #555a66; }
+.night .clock { font-size: 14rem; color: #6b7080; }
+.night .date { font-size: 2rem; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <section class="card cal">
+    <div class="cal-head"><h1 id="mTitle"></h1><div class="legend" id="legend"></div></div>
+    <div class="dow"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
+    <div class="weeks" id="weeks"></div>
+  </section>
+  <aside class="side">
+    <section class="card now">
+      <div>
+        <div class="clock" id="clock"></div>
+        <div class="date" id="date"></div>
+        <div class="next" id="next"></div>
+      </div>
+      <div class="wx">
+        <div class="wx-top"><span id="wxIcon"></span><div class="temp" id="temp">--°</div></div>
+        <div class="cond" id="cond"></div>
+        <div class="sub" id="sub"></div>
+        <div class="src" id="src"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </section>
+    <section class="card photo"><div class="ph-layer" id="phA"></div><div class="ph-layer" id="phB"></div></section>
+    <section class="card fc-card" id="fc"></section>
+  </aside>
+</div>
+<div class="alert" id="alert" hidden></div>
+<div class="night" id="night" hidden><div class="clock" id="nClock"></div><div class="date" id="nDate"></div></div>
+
+<script>window.DASH_ROOT = '../../'; window.DASH_MUSIC = 2;</script>
+<script src="../../config.js"></script>
+<script src="../../core.js"></script>
+<script src="../icons.js"></script>
+<script>
+const D = Dash, { S, $, num, esc } = D;
+const DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const t12 = d => `${d.getHours() % 12 || 12}:${D.pad2(d.getMinutes())}`;
+const ampm = d => d.getHours() >= 12 ? 'PM' : 'AM';
+const sTime = d => `${d.getHours() % 12 || 12}${d.getMinutes() ? ':' + D.pad2(d.getMinutes()) : ''}${d.getHours() >= 12 ? 'p' : 'a'}`;
+
+function renderCal() {
+  if (!S.bundle?.events) return;
+  const M = D.monthModel(new Date(), 2);
+  $('mTitle').innerHTML = `${MON[M.month]} <span>${M.year}</span>`;
+  const cals = S.bundle.calendars || [];
+  $('legend').innerHTML = cals.length > 1 ? cals.map(c => `<span style="--c:${esc(c.color)}"><i></i>${esc(c.name)}</span>`).join('') : '';
+  $('weeks').innerHTML = M.weeks.map(wk => {
+    let h = '';
+    wk.days.forEach((d, i) => {
+      h += `<div class="cell${d.isToday ? ' today' : ''}" style="grid-column:${i + 1};grid-row:1/-1"></div>`;
+      const fc = !d.isPast && d.fc ? `<span class="fc">${wxIcon(D.wxKind(d.fc.code))}${num(d.fc.hi)}°</span>` : '';
+      h += `<div class="num${d.isToday ? ' today' : ''}${d.inMonth ? '' : ' other'}" style="grid-column:${i + 1};grid-row:1"><b>${d.date.getDate()}</b>${fc}</div>`;
+    });
+    wk.bars.forEach(b => {
+      const c = D.calColor(b.ev);
+      h += `<div class="bar${b.contL ? ' contL' : ''}${b.contR ? ' contR' : ''}" style="grid-column:${b.col + 1}/span ${b.span};grid-row:${b.lane + 2};--cbg:${D.hexRgba(c, .55)}">${esc(b.ev.t)}</div>`;
+    });
+    wk.timed.forEach((evs, i) => {
+      h += `<div class="list" style="grid-column:${i + 1};grid-row:${wk.lanes + 2}">` + evs.map(ev => {
+        const t = D.evTime(ev, wk.days[i].date, true) ? sTime(new Date(ev.s)) : '';
+        return `<div class="ev" style="--c:${esc(D.calColor(ev))}">${t ? `<span class="t">${t}</span> ` : ''}${esc(ev.t)}</div>`;
+      }).join('') + (wk.hiddenPerCol[i] ? `<div class="ev more">+${wk.hiddenPerCol[i]} more</div>` : '') + '</div>';
+    });
+    return `<div class="wk${wk.past ? ' past' : ''}" style="grid-template-rows:auto ${'auto '.repeat(wk.lanes)}minmax(0,1fr)">${h}</div>`;
+  }).join('');
+  document.querySelectorAll('#weeks .list').forEach(l => D.fitList(l, 'ev more', n => `+${n} more`));
+}
+
+function renderWx() {
+  const c = D.current();
+  if (c.temp != null) {
+    $('wxIcon').innerHTML = wxIcon(D.wxKind(c.code, c.night));
+    $('temp').textContent = `${num(c.temp)}°`;
+    $('cond').textContent = D.title(D.WMO_LONG[c.code] || '');
+    const hl = D.observedHiLo(), f = D.forecastFor(new Date());
+    $('sub').textContent = `Feels ${num(c.feels)}° · ${f ? `H ${num(f.hi)}°  L ${num(f.lo)}°` : hl ? `H ${num(hl.hi)}° L ${num(hl.lo)}°` : ''}`;
+    const tr = c.fromStation ? D.pressureTrend() : null;
+    $('chips').innerHTML = [
+      `Wind <b>${c.wind < 1 ? 'Calm' : `${D.compass(c.dir)} ${num(c.wind)}`}</b>`,
+      `Humidity <b>${num(c.hum)}%</b>`,
+      c.rainToday != null ? `Rain <b>${num(c.rainToday, 2)}″</b>` : `UV <b>${Math.round(c.uv ?? 0)}</b>`,
+      tr ? `Pressure <b>${tr.word.toLowerCase()}</b>` : null,
+    ].filter(Boolean).map(x => `<span class="chip">${x}</span>`).join('');
+    $('src').className = 'src' + (c.fromStation ? '' : ' off');
+    $('src').innerHTML = c.fromStation ? `<i></i>${esc(S.stationInfo.name || 'Backyard')} station · live` : `<i></i>Forecast model${S.station ? ' · station offline' : ''}`;
+  }
+  const d = S.wx?.daily;
+  if (d) {
+    $('fc').innerHTML = [0, 1, 2, 3, 4, 5].map(i => {
+      const day = new Date(d.time[i] + 'T12:00'), pop = d.precipitation_probability_max?.[i];
+      return `<div class="day"><div class="d">${i ? DAY[day.getDay()] : 'Today'}</div>${wxIcon(D.wxKind(d.weather_code[i]))}
+        <div class="hl">${num(d.temperature_2m_max[i])}° <span>${num(d.temperature_2m_min[i])}°</span></div>
+        <div class="p">${pop >= 20 ? `${pop}%` : ''}</div></div>`;
+    }).join('');
+  }
+  const st = D.statusItems();
+  $('alert').hidden = !st.length;
+  $('alert').textContent = st.length ? D.title(st[0].text.replace('⚠ ', '')) : '';
+}
+
+// photos: one landscape or two portraits per frame
+let slot = 0, frontA = false;
+function nextPhoto() {
+  const slots = S.photoSlots;
+  if (!slots.length) return;
+  const s = slots[slot++ % slots.length], urls = s.map(p => D.photoUrl(p.u, s.length > 1 ? 800 : 1600, 1000));
+  Promise.all(urls.map(u => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = u; }))).then(() => {
+    frontA = !frontA;
+    const show = $(frontA ? 'phA' : 'phB'), hide = $(frontA ? 'phB' : 'phA');
+    show.innerHTML = urls.map(u => `<img src="${u}" alt="">`).join('');
+    show.classList.add('show'); hide.classList.remove('show');
+  }).catch(() => {});
+}
+
+D.on('tick', now => {
+  $('clock').innerHTML = `${t12(now)}<small>${ampm(now)}</small>`;
+  $('date').textContent = `${D.title(D.DAYS_FULL[now.getDay()])}, ${MON[now.getMonth()]} ${now.getDate()}`;
+  const nx = D.nextEvent();
+  $('next').innerHTML = nx ? `<span class="pill">${nx.mins < 60 ? `in ${nx.mins} min` : nx.day ? 'Tomorrow' : sTime(new Date(nx.ev.s))}</span>${esc(nx.ev.t)}` : '';
+  const night = D.isNight(now);
+  $('night').hidden = !night;
+  if (night) { $('nClock').textContent = t12(now); $('nDate').textContent = $('date').textContent; }
+});
+D.on('weather', renderWx); D.on('history', renderWx); D.on('alerts', renderWx);
+D.on('bundle', () => { renderCal(); renderWx(); });
+$('night').addEventListener('pointerup', D.wake);
+(async () => {
+  if (!await D.start()) return;
+  document.fonts?.ready.then(renderCal);
+  nextPhoto(); setInterval(nextPhoto, D.CFG.photoSecs * 1500);
+  setInterval(renderCal, 5 * 60e3);
+})();
+</script>
+</body>
+</html>

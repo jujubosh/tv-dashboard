@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>WEATHER '87 · 80s</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monoton&family=Orbitron:wght@400;700;900&family=VT323&family=Share+Tech+Mono&display=swap">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: min(1vw, 1.7778vh); }
+:root { --pink: #ff2fd0; --cyan: #29f4ff; --sun1: #ffe066; --sun2: #ff6a3d; --sun3: #ff2fd0; --ink: #0a0418; --purple: #7b2cff; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: var(--ink); color: #fff; font-family: Orbitron, sans-serif; user-select: none; }
+[hidden] { display: none !important; }
+
+/* ── backdrop: sky, sun, mountains, moving grid ── */
+.sky { position: fixed; inset: 0; background: linear-gradient(#0a0418 0%, #1c0538 38%, #4a0b5e 56%, #0a0418 56.2%); }
+.stars { position: fixed; inset: 0 0 45% 0; background-image:
+  radial-gradient(1px 1px at 10% 20%, #fff8, transparent), radial-gradient(1px 1px at 30% 8%, #fff9, transparent),
+  radial-gradient(1.5px 1.5px at 55% 25%, #fffa, transparent), radial-gradient(1px 1px at 75% 12%, #fff8, transparent),
+  radial-gradient(1px 1px at 88% 30%, #fff9, transparent), radial-gradient(1.5px 1.5px at 22% 38%, #fff7, transparent),
+  radial-gradient(1px 1px at 65% 40%, #fff7, transparent), radial-gradient(1px 1px at 42% 15%, #fff9, transparent); }
+.sun { position: fixed; left: 50%; top: 22%; width: 38rem; height: 38rem; transform: translateX(-50%); border-radius: 50%;
+  background: linear-gradient(var(--sun1) 10%, var(--sun2) 50%, var(--sun3) 90%);
+  -webkit-mask-image: linear-gradient(#000 48%, transparent 48% 52%, #000 52% 60%, transparent 60% 63%, #000 63% 70%, transparent 70% 74%, #000 74% 79%, transparent 79% 84%, #000 84% 88%, transparent 88% 93%, #000 93%);
+  mask-image: linear-gradient(#000 48%, transparent 48% 52%, #000 52% 60%, transparent 60% 63%, #000 63% 70%, transparent 70% 74%, #000 74% 79%, transparent 79% 84%, #000 84% 88%, transparent 88% 93%, #000 93%);
+  filter: drop-shadow(0 0 4rem rgba(255,80,160,.6)); }
+.mtn { position: fixed; left: 0; right: 0; top: 40%; height: 16.2%; }
+.floor { position: fixed; left: -50%; right: -50%; top: 56%; bottom: -10%; perspective: 30rem; overflow: hidden; }
+.grid { position: absolute; inset: -100% 0 0 0; transform: rotateX(72deg); transform-origin: 50% 100%;
+  background-image: linear-gradient(var(--pink) 2px, transparent 2px), linear-gradient(90deg, var(--pink) 2px, transparent 2px);
+  background-size: 6rem 6rem; animation: drive 1.6s linear infinite; filter: drop-shadow(0 0 .4rem var(--pink)); opacity: .85; }
+@keyframes drive { to { background-position: 0 6rem; } }
+.floor::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0a0418 0%, transparent 35%); }
+.scan { position: fixed; inset: 0; pointer-events: none; z-index: 40;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.22) 2px 4px); mix-blend-mode: multiply; }
+
+/* ── HUD ── */
+.hud { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; padding: 1.6rem 2.4rem 1.4rem; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.logo { font-family: Monoton, cursive; font-size: 3.6rem; color: #fff; letter-spacing: .1em;
+  text-shadow: 0 0 .3rem #fff, 0 0 1rem var(--pink), 0 0 2rem var(--pink), 0 0 3rem var(--pink); }
+.osd { font-family: VT323, monospace; font-size: 2.6rem; color: #fff; text-shadow: 0 0 .5rem var(--cyan); text-align: right; line-height: 1; }
+.osd .play { color: var(--cyan); }
+.osd .rec { color: #ff4d4d; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.label { font-family: Orbitron; font-weight: 900; font-size: 1.4rem; letter-spacing: .6em; color: var(--cyan);
+  text-shadow: 0 0 .6rem var(--cyan); text-align: center; margin: .8rem 0 .4rem; }
+.stage { position: relative; flex: 1; min-height: 0; }
+.scr { position: absolute; inset: 0; display: flex; opacity: 0; transform: scale(.97); transition: opacity .6s, transform .6s; pointer-events: none; }
+.scr.active { opacity: 1; transform: none; pointer-events: auto; }
+.panel { background: rgba(10,4,24,.88); border: 2px solid var(--cyan); border-radius: .6rem;
+  box-shadow: 0 0 1.2rem rgba(41,244,255,.5), inset 0 0 1.5rem rgba(41,244,255,.15); backdrop-filter: blur(4px); }
+.chrome { font-family: Orbitron; font-weight: 900; background: linear-gradient(#e8f6ff 0%, #9ec6ff 45%, #2b1a6b 50%, #ff9ad8 75%, #fff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .2rem 0 #3b0b5c) drop-shadow(0 0 .8rem rgba(255,47,208,.6)); }
+
+/* NOW */
+.now { margin: auto; display: grid; grid-template-columns: auto 1fr; gap: 3rem; align-items: center; padding: 2.4rem 3.4rem; width: 78%; }
+.big { font-size: 15rem; line-height: .9; }
+.cond { font-size: 2.4rem; color: var(--pink); text-shadow: 0 0 .8rem var(--pink); margin-top: .6rem; letter-spacing: .1em; }
+.feels { font-family: VT323; font-size: 2.4rem; color: #fff; margin-top: .3rem; }
+.lcd { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem 2rem; }
+.lcd div { border-left: .3rem solid var(--pink); padding-left: 1rem; }
+.lcd small { display: block; font-size: 1rem; letter-spacing: .3em; color: #cbb8ff; }
+.lcd b { font-family: VT323; font-weight: 400; font-size: 3.6rem; color: var(--cyan); text-shadow: 0 0 .6rem var(--cyan); line-height: 1; }
+.srcline { grid-column: 1 / -1; font-family: VT323; font-size: 1.8rem; color: #cbb8ff; text-align: center; }
+
+/* FORECAST */
+.fcrow { margin: auto; display: flex; gap: 1.6rem; width: 90%; }
+.fday { flex: 1; text-align: center; padding: 1.8rem 1rem; }
+.fday .d { font-weight: 900; font-size: 2rem; letter-spacing: .2em; color: var(--pink); text-shadow: 0 0 .6rem var(--pink); }
+.fday .wxi { width: 7rem; height: 7rem; margin: 1.2rem auto; display: block; color: var(--cyan); filter: drop-shadow(0 0 .5rem var(--cyan)); stroke-width: 2.5; }
+.fday .hi { font-size: 4.4rem; }
+.fday .lo { font-family: VT323; font-size: 2.6rem; color: #cbb8ff; }
+.fday .p { font-family: VT323; font-size: 2rem; color: var(--cyan); height: 2rem; }
+
+/* CALENDAR */
+.cal { flex: 1; display: flex; flex-direction: column; padding: 1.2rem 1.6rem; }
+.cal-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .6rem; }
+.cal-h .chrome { font-size: 3.4rem; letter-spacing: .1em; }
+.legend { display: flex; gap: 1.4rem; font-family: VT323; font-size: 1.8rem; }
+.legend span::before { content: '▲ '; color: var(--c); text-shadow: 0 0 .5rem var(--c); }
+.dow { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); text-align: center; font-weight: 700; font-size: 1.1rem; letter-spacing: .3em; color: var(--pink); padding-bottom: .4rem; }
+.weeks { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .35rem; }
+.wk { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); column-gap: .35rem; row-gap: .15rem; }
+.wk.past { flex: .62; }
+.cell { border: 1px solid rgba(41,244,255,.35); border-radius: .3rem; background: rgba(41,244,255,.04); }
+.cell.other { opacity: .35; }
+.cell.today { border: 2px solid var(--pink); background: rgba(255,47,208,.14); box-shadow: 0 0 1rem var(--pink), inset 0 0 1rem rgba(255,47,208,.3); }
+.num { z-index: 1; padding: .2rem .5rem 0; display: flex; justify-content: space-between; align-items: center; font-family: VT323; font-size: 2rem; color: #fff; }
+.num.other { color: #7c6aa8; }
+.num.today { color: var(--pink); text-shadow: 0 0 .5rem var(--pink); }
+.num small { font-size: 1.5rem; color: var(--cyan); }
+.wk.past .num { font-size: 1.5rem; color: #7c6aa8; }
+.bar { z-index: 1; margin: 0 .35rem; padding: 0 .5rem; font-family: VT323; font-size: 1.6rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: var(--cbg); border: 1px solid var(--c); border-radius: .3rem; color: #fff; box-shadow: 0 0 .5rem var(--c); min-width: 0; }
+.bar.contL { margin-left: -.35rem; border-left: 0; border-radius: 0 .3rem .3rem 0; }
+.bar.contR { margin-right: -.35rem; border-right: 0; border-radius: .3rem 0 0 .3rem; }
+.list { z-index: 1; min-height: 0; overflow: hidden; padding: .1rem .5rem .3rem; display: flex; flex-direction: column; gap: .1rem; }
+.ev { font-family: VT323; font-size: 1.5rem; line-height: 1.05; color: #f2e9ff; flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.ev .t { color: var(--c); text-shadow: 0 0 .4rem var(--c); }
+.ev.more { color: var(--cyan); }
+.wk.past .bar, .wk.past .list { opacity: .45; }
+.wk.past .ev { -webkit-line-clamp: 1; font-size: 1.3rem; }
+.wk.past .num { padding-top: 0; }
+.ev.ad { border-left: .25rem solid var(--c); padding-left: .3rem; }
+.big sup, .fday .hi sup { font-size: .4em; vertical-align: .9em; }
+
+/* PHOTOS */
+.vhs { margin: auto; height: 100%; aspect-ratio: 16 / 10; max-width: 100%; position: relative; padding: 1rem; }
+.vhs .imgs { position: absolute; inset: 1rem; display: flex; gap: 1rem; transition: opacity 1s; }
+.vhs img { flex: 1; min-width: 0; height: 100%; object-fit: cover; border-radius: .3rem; filter: saturate(1.35) contrast(1.1); }
+.vhs::after { content: ''; position: absolute; inset: 1rem; pointer-events: none; border-radius: .3rem;
+  background: linear-gradient(rgba(255,47,208,.12), rgba(41,244,255,.12)), repeating-linear-gradient(transparent 0 3px, rgba(0,0,0,.18) 3px 4px); }
+.vhs .tag { position: absolute; left: 2.4rem; bottom: 2rem; z-index: 2; font-family: VT323; font-size: 2.6rem; color: #fff; text-shadow: 0 0 .5rem #000, 0 0 .5rem #000; }
+
+/* RADAR */
+.radar { margin: auto; height: 100%; aspect-ratio: 1824 / 860; max-width: 100%; position: relative; overflow: hidden; }
+.radar canvas { width: 100%; height: 100%; display: block; border-radius: .5rem; }
+.radar .rt { position: absolute; right: 1.6rem; bottom: 1rem; font-family: VT323; font-size: 2.6rem; color: var(--cyan); text-shadow: 0 0 .5rem var(--cyan); }
+
+.ticker { margin-top: 1rem; height: 3.2rem; overflow: hidden; white-space: nowrap; border-top: 2px solid var(--pink); border-bottom: 2px solid var(--pink);
+  box-shadow: 0 0 1rem var(--pink); background: rgba(10,4,24,.8); display: flex; align-items: center; }
+.ticker-track { display: inline-block; padding-left: 100%; animation: tick var(--dur, 60s) linear infinite; font-family: VT323; font-size: 2.3rem; color: #fff; }
+.ticker-track span { margin-right: 3rem; }
+.ticker-track .warning, .ticker-track .stale { color: #ff6b6b; }
+.ticker-track .event { color: var(--cyan); }
+@keyframes tick { to { transform: translateX(-100%); } }
+.night { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: VT323; color: #5a2a6a; }
+.night .c { font-size: 16rem; text-shadow: 0 0 1rem #5a2a6a; }
+.night .d { font-size: 3rem; }
+</style>
+</head>
+<body>
+<div class="sky"></div><div class="stars"></div><div class="sun"></div>
+<svg class="mtn" viewBox="0 0 1920 175" preserveAspectRatio="none"><path fill="#12052a" stroke="#ff2fd0" stroke-width="2"
+  d="M0 175 L0 120 L120 60 L220 110 L340 20 L470 115 L560 80 L640 125 L760 175 L1160 175 L1260 120 L1350 70 L1440 115 L1560 30 L1690 110 L1790 75 L1920 120 L1920 175 Z"/></svg>
+<div class="floor"><div class="grid"></div></div>
+
+<div class="hud" id="app">
+  <div class="top">
+    <div class="logo" id="logo">WEATHER</div>
+    <div class="osd"><span class="play">PLAY ▶</span> <span id="osdTime"></span><br><span id="osdDate"></span></div>
+  </div>
+  <div class="label" id="label"></div>
+  <div class="stage">
+    <section class="scr" data-s="now"><div class="panel now">
+      <div><div class="big chrome" id="temp">--°</div><div class="cond" id="cond"></div><div class="feels" id="feels"></div></div>
+      <div class="lcd" id="lcd"></div>
+      <div class="srcline" id="src"></div>
+    </div></section>
+    <section class="scr" data-s="forecast"><div class="fcrow" id="fc"></div></section>
+    <section class="scr" data-s="month"><div class="panel cal">
+      <div class="cal-h"><div class="chrome" id="mTitle"></div><div class="legend" id="legend"></div></div>
+      <div class="dow"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
+      <div class="weeks" id="weeks"></div>
+    </div></section>
+    <section class="scr" data-s="photos"><div class="panel vhs"><div class="imgs" id="imgs"></div><div class="tag" id="ptag"></div></div></section>
+    <section class="scr" data-s="radar"><div class="panel radar" id="radar"><div class="rt" id="rt"></div></div></section>
+  </div>
+  <div class="ticker"><div class="ticker-track" id="ticker"></div></div>
+</div>
+<div class="scan"></div>
+<div class="night" id="night" hidden><div class="c" id="nC"></div><div class="d" id="nD"></div></div>
+
+<script>window.DASH_ROOT = '../../'; window.DASH_MUSIC = 3;</script>
+<script src="../../config.js"></script>
+<script src="../../core.js"></script>
+<script src="../icons.js"></script>
+<script>
+const D = Dash, { S, $, num, esc } = D;
+const yr = new Date().getFullYear() % 100;
+const LABEL = { now: 'RIGHT NOW', forecast: 'THE OUTLOOK', month: 'THE CALENDAR', photos: 'HOME VIDEO', radar: 'DOPPLER' };
+const SLIDES = [{ id: 'now', secs: 12 }, { id: 'month', secs: 25 }, { id: 'photos', secs: 24 }, { id: 'forecast', secs: 10 }, { id: 'radar', secs: 12 }, { id: 'photos', secs: 24 }];
+
+function renderNow() {
+  const c = D.current();
+  if (c.temp == null) return;
+  $('temp').innerHTML = `${num(c.temp)}<sup>°</sup>`;
+  $('cond').textContent = (D.WMO_LONG[c.code] || '').toUpperCase();
+  $('feels').textContent = `FEELS LIKE ${num(c.feels)}°`;
+  const tr = c.fromStation ? D.pressureTrend() : null, f = D.forecastFor(new Date());
+  $('lcd').innerHTML = [
+    ['HUMIDITY', `${num(c.hum)}%`], ['WIND', c.wind < 1 ? 'CALM' : `${D.compass(c.dir)} ${num(c.wind)}`],
+    ['PRESSURE', `${num(c.baro, 2)}${tr ? ' ' + tr.arrow : ''}`], c.rainToday != null ? ['RAIN', `${num(c.rainToday, 2)}"`] : ['DEW PT', `${num(c.dew)}°`],
+    f ? ['HIGH', `${num(f.hi)}°`] : null, f ? ['LOW', `${num(f.lo)}°`] : null,
+  ].filter(Boolean).map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
+  $('src').textContent = c.fromStation ? `◉ LIVE FROM THE ${(S.stationInfo.name || 'BACKYARD').toUpperCase()} STATION` : `◌ FORECAST MODEL${S.station ? ' · STATION OFFLINE' : ''}`;
+}
+function renderFc() {
+  const d = S.wx?.daily;
+  if (!d) return;
+  $('fc').innerHTML = [1, 2, 3, 4, 5].map(i => {
+    const day = new Date(d.time[i] + 'T12:00'), pop = d.precipitation_probability_max?.[i];
+    return `<div class="panel fday"><div class="d">${D.DAYS[day.getDay()]}</div>${wxIcon(D.wxKind(d.weather_code[i]))}
+      <div class="hi chrome">${num(d.temperature_2m_max[i])}<sup>°</sup></div><div class="lo">LOW ${num(d.temperature_2m_min[i])}°</div>
+      <div class="p">${pop >= 20 ? `RAIN ${pop}%` : ''}</div></div>`;
+  }).join('');
+}
+function renderCal() {
+  if (!S.bundle?.events) return;
+  const M = D.monthModel(new Date(), 3);
+  $('mTitle').textContent = `${D.MONTHS_FULL[M.month]} '${String(M.year).slice(2)}`;
+  const cals = S.bundle.calendars || [];
+  $('legend').innerHTML = cals.length > 1 ? cals.map(c => `<span style="--c:${esc(c.color)}">${esc(c.name.toUpperCase())}</span>`).join('') : '';
+  $('weeks').innerHTML = M.weeks.map(wk => {
+    let h = '';
+    wk.days.forEach((d, i) => {
+      h += `<div class="cell${d.isToday ? ' today' : ''}${d.inMonth ? '' : ' other'}" style="grid-column:${i + 1};grid-row:1/-1"></div>`;
+      h += `<div class="num${d.isToday ? ' today' : ''}${d.inMonth ? '' : ' other'}" style="grid-column:${i + 1};grid-row:1"><span>${d.date.getDate()}</span>${!d.isPast && d.fc ? `<small>${num(d.fc.hi)}°</small>` : ''}</div>`;
+    });
+    wk.bars.forEach(b => {
+      const c = D.calColor(b.ev);
+      h += `<div class="bar${b.contL ? ' contL' : ''}${b.contR ? ' contR' : ''}" style="grid-column:${b.col + 1}/span ${b.span};grid-row:${b.lane + 2};--c:${esc(c)};--cbg:${D.hexRgba(c, .3)}">${esc(b.ev.t)}</div>`;
+    });
+    wk.timed.forEach((evs, i) => {
+      h += `<div class="list" style="grid-column:${i + 1};grid-row:${wk.lanes + 2}">` + evs.map(ev => {
+        const t = D.evTime(ev, wk.days[i].date, true);
+        return `<div class="ev${ev.d ? ' ad' : ''}" style="--c:${esc(D.calColor(ev))}">${t ? `<span class="t">${t}</span> ` : ''}${esc(ev.t)}</div>`;
+      }).join('') + (wk.hiddenPerCol[i] ? `<div class="ev more">+${wk.hiddenPerCol[i]} MORE</div>` : '') + '</div>';
+    });
+    return `<div class="wk${wk.past ? ' past' : ''}" style="grid-template-rows:auto ${'auto '.repeat(wk.lanes)}minmax(0,1fr)">${h}</div>`;
+  }).join('');
+  document.querySelectorAll('#weeks .list').forEach(l => D.fitList(l, 'ev more'));
+}
+
+let slot = 0, photoT = null;
+function nextPhoto() {
+  const slots = S.photoSlots;
+  if (!slots.length) return;
+  const s = slots[slot++ % slots.length], urls = s.map(p => D.photoUrl(p.u, s.length > 1 ? 900 : 1700, 1100));
+  Promise.all(urls.map(u => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = u; }))).then(() => {
+    const box = $('imgs'); box.style.opacity = 0;
+    setTimeout(() => { box.innerHTML = urls.map(u => `<img src="${u}" alt="">`).join(''); box.style.opacity = 1; }, 500);
+    const n = new Date();
+    $('ptag').textContent = `▶ ${D.MONTHS[n.getMonth()]}. ${D.pad2(n.getDate())} ${n.getFullYear()}`;
+  }).catch(() => {});
+}
+let stopRadar = null;
+function startRadar() {
+  if (!S.radar.length) return;
+  let c = $('radar').querySelector('canvas');
+  if (!c) { c = document.createElement('canvas'); c.width = S.radar[0].cv.width; c.height = S.radar[0].cv.height; $('radar').prepend(c); }
+  stopRadar = D.playRadar(c, S.radar, f => ($('rt').textContent = D.clock12(new Date(f.time))));
+}
+
+const R = D.rotator({
+  slides: SLIDES, el: id => document.querySelector(`[data-s="${id}"]`),
+  available: id => id === 'photos' ? S.photoSlots.length > 0 : id === 'radar' ? S.radar.length > 0 : id === 'month' ? !!S.bundle?.events : true,
+  onShow(id) {
+    $('label').textContent = LABEL[id];
+    if (id === 'photos') { nextPhoto(); clearInterval(photoT); photoT = setInterval(nextPhoto, D.CFG.photoSecs * 1000); }
+    if (id === 'radar') startRadar();
+    if (id === 'month') renderCal();
+  },
+  onHide(id) { if (id === 'photos') clearInterval(photoT); if (id === 'radar') { stopRadar?.(); stopRadar = null; } },
+});
+
+let tickHtml = '';
+function buildTicker() {
+  const html = D.tickerItems().map(i => `<span class="${i.kind || ''}">✦ ${esc(i.text)}</span>`).join('');
+  if (html === tickHtml) return;
+  tickHtml = html; $('ticker').innerHTML = html;
+  requestAnimationFrame(() => $('ticker').style.setProperty('--dur', `${Math.max(25, $('ticker').scrollWidth / (D.rem() * 8))}s`));
+}
+
+D.on('tick', now => {
+  $('osdTime').textContent = D.clock12(now, true);
+  $('osdDate').textContent = `${D.MONTHS[now.getMonth()]}. ${D.pad2(now.getDate())} ${now.getFullYear()}`;
+  const night = D.isNight(now);
+  if (night !== !$('night').hidden) { $('night').hidden = !night; night ? R.stop() : R.go(0); }
+  if (night) { $('nC').textContent = D.clock12(now); $('nD').textContent = $('osdDate').textContent; }
+});
+D.on('weather', () => { renderNow(); renderFc(); buildTicker(); });
+D.on('history', renderNow); D.on('alerts', buildTicker);
+D.on('radar', () => { if (R.active === 'radar' && !stopRadar) startRadar(); });
+D.on('bundle', () => { renderCal(); buildTicker(); });
+$('night').addEventListener('pointerup', D.wake);
+(async () => {
+  $('logo').textContent = `WEATHER '${D.pad2(yr)}`;
+  if (!await D.start({ radar: { W: 1824, H: 860, zoom: 8, basemap: 'dark', stateColor: '#ff2fd0', stateHalo: 'rgba(255,47,208,.35)', stateWidth: 2.5, pinColor: '#29f4ff', font: "30px 'VT323', monospace" } })) return;
+  D.tapZones($('app'), { next: () => R.go(1), prev: () => R.go(-1), toggle: () => R.setPaused(!R.paused) });
+  document.fonts?.ready.then(() => { renderCal(); tickHtml = ''; buildTicker(); });
+  setInterval(buildTicker, 60e3);
+  R.start();
+})();
+</script>
+</body>
+</html>

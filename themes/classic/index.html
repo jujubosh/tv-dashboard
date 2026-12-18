@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>The Almanac · Classic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: min(1vw, 1.7778vh); }
+:root { --paper: #f1e9d4; --ink: #1f1b16; --soft: #5d554a; --faint: #a89d88; --red: #8e2318; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; user-select: none; color: var(--ink);
+  font-family: 'Libre Baskerville', Georgia, serif; background: var(--paper); }
+body::before { /* paper grain + vignette, painted once */
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(90,60,20,.18) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[hidden] { display: none !important; }
+.page { position: relative; z-index: 1; height: 100vh; padding: 1.4rem 2.4rem 1.2rem; display: flex; flex-direction: column; }
+
+/* masthead */
+.ears { display: flex; justify-content: space-between; font-size: .95rem; letter-spacing: .12em; color: var(--soft);
+  text-transform: uppercase; border-top: 1px solid var(--ink); padding-top: .35rem; }
+.mast { text-align: center; font-family: 'UnifrakturMaguntia', serif; font-size: 6.4rem; line-height: 1.05; margin: .2rem 0 .1rem; }
+.dateline { display: flex; justify-content: space-between; align-items: center; border-top: 3px double var(--ink); border-bottom: 3px double var(--ink);
+  padding: .35rem .2rem; font-size: 1.1rem; letter-spacing: .1em; text-transform: uppercase; }
+.dateline .mid { font-style: italic; text-transform: none; letter-spacing: 0; color: var(--soft); }
+.alert { background: var(--ink); color: var(--paper); text-align: center; font: 700 1.2rem 'Playfair Display', serif;
+  letter-spacing: .1em; text-transform: uppercase; padding: .3rem; margin-top: .5rem; }
+
+.cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 26% 1fr 25%; margin-top: 1rem; }
+.col { min-height: 0; padding: 0 1.4rem; display: flex; flex-direction: column; overflow: hidden; }
+.col + .col { border-left: 1px solid var(--ink); }
+.col:first-child { padding-left: 0; } .col:last-child { padding-right: 0; }
+.kicker { font: 700 1rem 'Libre Baskerville', serif; letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
+.head { font: 900 2.7rem/1.05 'Playfair Display', serif; margin: .3rem 0 .6rem; }
+.deck { font: italic 1.25rem/1.4 'Playfair Display', serif; color: var(--soft); margin-bottom: .8rem; }
+.hero { display: flex; align-items: center; gap: 1rem; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: .6rem 0; }
+.hero .wxi { width: 6rem; height: 6rem; stroke-width: 2.2; }
+.hero .t { font: 400 7rem/1 'Playfair Display', serif; letter-spacing: -.04em; }
+.hero .t sup { font-size: .5em; vertical-align: .75em; margin-left: .05em; }
+.hero .f { font-size: 1.05rem; line-height: 1.5; color: var(--soft); }
+.story { font-size: 1.22rem; line-height: 1.55; text-align: justify; hyphens: auto; margin-top: .8rem; overflow: hidden; flex: 1; min-height: 0;
+  -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+.story p + p { text-indent: 1.5em; }
+.story .lede::first-letter { float: left; font: 900 4.6rem/.85 'Playfair Display', serif; margin: .25rem .5rem 0 0; color: var(--red); }
+.story b { font-variant: small-caps; letter-spacing: .05em; }
+.rule-h { font: 700 1.05rem 'Libre Baskerville', serif; letter-spacing: .2em; text-transform: uppercase; text-align: center;
+  border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); padding: .25rem 0; margin: .8rem 0 .5rem; }
+.leaders { font-size: 1.15rem; line-height: 1.65; }
+.leaders div { display: flex; align-items: baseline; gap: .4rem; }
+.leaders div::after { content: ''; order: 1; flex: 1; border-bottom: 2px dotted var(--faint); }
+.leaders span:last-child { order: 2; font-weight: 700; }
+
+/* calendar */
+.cal-title { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: .3rem; }
+.cal-title h2 { font: 900 2.6rem 'Playfair Display', serif; }
+.cal-title h2 i { font-weight: 400; color: var(--soft); }
+.legend { font-style: italic; font-size: 1rem; color: var(--soft); display: flex; gap: 1rem; }
+.legend span::before { content: '◆ '; color: var(--c); font-style: normal; }
+.dow { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); font-size: .9rem; letter-spacing: .2em; text-transform: uppercase;
+  text-align: center; padding: .35rem 0; border-bottom: 1px solid var(--ink); }
+.weeks { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wk { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); border-bottom: 1px solid var(--faint); }
+.wk.past { flex: .55; }
+.cell { border-left: 1px solid var(--faint); }
+.cell:first-child { border-left: 0; }
+.cell.today { background: rgba(142,35,24,.07); }
+.num { padding: .25rem .5rem 0; font: 700 1.5rem 'Playfair Display', serif; z-index: 1; display: flex; justify-content: space-between; align-items: center; }
+.num.other { color: var(--faint); }
+.num.today span { border: 2px solid var(--red); border-radius: 50%; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; color: var(--red); }
+.num small { font: italic 400 .95rem 'Libre Baskerville', serif; color: var(--soft); }
+.wk.past .num { font-size: 1.1rem; color: var(--faint); }
+.bar { z-index: 1; margin: .05rem .4rem; font: italic 1rem 'Libre Baskerville', serif; text-align: center; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: var(--cbg); min-width: 0; }
+.bar.contL { border-left: 0; margin-left: 0; } .bar.contR { margin-right: 0; }
+.list { z-index: 1; min-height: 0; overflow: hidden; padding: .15rem .5rem .3rem; display: flex; flex-direction: column; gap: .15rem; }
+.ev { font-size: 1rem; line-height: 1.25; flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ev .t { font-style: italic; color: var(--red); }
+.ev.more { font-style: italic; color: var(--soft); }
+.wk.past .bar, .wk.past .list { opacity: .45; }
+.wk.past .ev { -webkit-line-clamp: 1; font-size: .9rem; }
+
+/* right column */
+.photo { position: relative; height: 33%; flex-shrink: 0; background: #ddd2b8; border: 1px solid var(--ink); display: flex; gap: .3rem; padding: .3rem; overflow: hidden; }
+.photo img { flex: 1; min-width: 0; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.25) brightness(1.05) sepia(.25); transition: opacity 1.2s; }
+.photo::after { content: ''; position: absolute; inset: .3rem; pointer-events: none; mix-blend-mode: multiply; opacity: .35;
+  background: radial-gradient(circle, #000 .09rem, transparent .11rem) 0 0 / .35rem .35rem; }
+.caption { font: italic 1.05rem/1.4 'Playfair Display', serif; color: var(--soft); margin: .35rem 0 0; text-align: center; }
+.outlook { width: 100%; border-collapse: collapse; font-size: 1.1rem; }
+.outlook td { padding: .22rem 0; border-bottom: 1px dotted var(--faint); }
+.outlook td:nth-child(2) { width: 2.4rem; } .outlook .wxi { width: 1.8rem; height: 1.8rem; stroke-width: 3.5; vertical-align: middle; }
+.outlook td:nth-child(3) { font-style: italic; color: var(--soft); }
+.outlook td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+.foot { border-top: 1px solid var(--ink); margin-top: .8rem; padding-top: .3rem; font-size: .9rem; color: var(--soft); display: flex; justify-content: space-between; font-style: italic; }
+.night { position: fixed; inset: 0; z-index: 50; background: #0f0d0a; color: #6d6150; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.night .c { font: 400 13rem 'Playfair Display', serif; }
+.night .d { font: italic 2rem 'Playfair Display', serif; }
+</style>
+</head>
+<body>
+<div class="page" id="app">
+  <div class="ears"><span id="earL"></span><span id="earR">Weather · Calendar · Family</span></div>
+  <div class="mast" id="mast">The Almanac</div>
+  <div class="dateline"><span id="dl"></span><span class="mid" id="dlMid"></span><span id="dlR"></span></div>
+  <div class="alert" id="alert" hidden></div>
+  <div class="cols">
+    <section class="col">
+      <div class="kicker">The Weather</div>
+      <div class="head" id="head">Today's Weather</div>
+      <div class="hero"><span id="icon"></span><div class="t" id="temp">--°</div><div class="f" id="feels"></div></div>
+      <div class="story" id="story"></div>
+      <div class="rule-h">Station Report</div>
+      <div class="leaders" id="report"></div>
+    </section>
+    <section class="col">
+      <div class="cal-title"><h2 id="mTitle"></h2><div class="legend" id="legend"></div></div>
+      <div class="dow"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+      <div class="weeks" id="weeks"></div>
+    </section>
+    <section class="col">
+      <div class="photo" id="photo"></div>
+      <div class="caption">From the family album.</div>
+      <div class="rule-h">Almanac</div>
+      <div class="leaders" id="almanac"></div>
+      <div class="rule-h">The Outlook</div>
+      <table class="outlook" id="outlook"></table>
+    </section>
+  </div>
+  <div class="foot"><span id="footL"></span><span>Observations: Ambient Weather · Forecast: National Weather Service &amp; Open-Meteo</span></div>
+</div>
+<div class="night" id="night" hidden><div class="c" id="nC"></div><div class="d" id="nD"></div></div>
+
+<script>window.DASH_ROOT = '../../'; window.DASH_MUSIC = 1;</script>
+<script src="../../config.js"></script>
+<script src="../../core.js"></script>
+<script src="../icons.js"></script>
+<script>
+const D = Dash, { S, $, num, esc } = D;
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const T = s => D.title(s);
+const roman = n => [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]
+  .reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+const sentence = s => s.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
+const tm = d => `${d.getHours() % 12 || 12}${d.getMinutes() ? ':' + D.pad2(d.getMinutes()) : ''} ${d.getHours() >= 12 ? 'p.m.' : 'a.m.'}`;
+const town = () => (S.locName || D.CFG.locationName || '').split(',')[0];
+
+function renderMast() {
+  const now = new Date(), doy = D.daysBetween(new Date(now.getFullYear(), 0, 0), now);
+  $('mast').textContent = `The ${town()} Almanac`;
+  $('earL').textContent = `Vol. ${roman(now.getFullYear() - 2000)} · No. ${doy} · Weather Edition`;
+  $('dl').textContent = `${T(D.DAYS_FULL[now.getDay()])}, ${MON[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+  $('dlMid').textContent = `Printed continuously at the ${S.stationInfo.name || 'Backyard'} Station`;
+  const c = D.current();
+  $('dlR').textContent = c.temp != null ? `${T(D.WMO_CARD[c.code] || '')}, ${num(c.temp)}°` : '';
+}
+
+function headline() {
+  const f = D.forecastFor(new Date());
+  if (!f) return "Today's Weather";
+  const hi = f.hi, feel = hi < 32 ? 'Bitter Cold' : hi < 45 ? 'Chilly' : hi < 60 ? 'Cool' : hi < 75 ? 'Mild' : hi < 88 ? 'Warm' : 'Hot';
+  const sky = { sun: 'Sunny', moon: 'Clear', partly: 'Partly Sunny', cloud: 'Cloudy', fog: 'Foggy', rain: 'Rain Likely', snow: 'Snow Expected', storm: 'Storms Ahead' }[D.wxKind(f.code)];
+  return `${sky} and ${feel}; High Near ${num(hi)}`;
+}
+
+function renderWx() {
+  renderMast();
+  const c = D.current();
+  $('head').textContent = headline();
+  if (c.temp != null) {
+    $('icon').innerHTML = wxIcon(D.wxKind(c.code, c.night));
+    $('temp').innerHTML = `${num(c.temp)}<sup>°</sup>`;
+    $('feels').innerHTML = `Feels like ${num(c.feels)}°<br>${c.wind < 1 ? 'Calm' : `Wind ${D.compass(c.dir)} ${num(c.wind)} mph`}<br>${c.fromStation ? 'Measured in the yard' : '<i>Station silent; model data</i>'}`;
+    const tr = c.fromStation ? D.pressureTrend() : null, st = S.station;
+    const rows = [
+      ['Humidity', `${num(c.hum)}%`], ['Dew point', `${num(c.dew)}°`],
+      ['Barometer', `${num(c.baro, 2)} in.${tr ? ', ' + tr.word.toLowerCase() : ''}`],
+      c.rainToday != null ? ['Rain today', `${num(c.rainToday, 2)} in.`] : null,
+      st?.monthlyrainin != null ? ['Rain this month', `${num(st.monthlyrainin, 2)} in.`] : null,
+      ['Gusts', `${num(c.gust)} mph`],
+    ].filter(Boolean);
+    $('report').innerHTML = rows.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join('');
+  }
+  const P = S.nwsPeriods.slice(0, 3);
+  $('story').innerHTML = P.length
+    ? P.map((p, i) => `<p class="${i ? '' : 'lede'}"><b>${esc(p.name)}.</b> ${esc(p.text)}</p>`).join('')
+    : `<p class="lede">${esc(sentence(D.localForecastText().replace(/\.\.\./g, '. ')))}</p>`;
+  const d = S.wx?.daily;
+  if (d) {
+    const sun = iso => tm(new Date(iso)), m = D.moonNow(), full = D.nextMoonPhases().find(p => p.n === 'FULL');
+    const len = s => `${Math.floor(s / 3600)} hr. ${Math.round(s % 3600 / 60)} min.`;
+    $('almanac').innerHTML = [['Sunrise', sun(d.sunrise[0])], ['Sunset', sun(d.sunset[0])], ['Length of day', len(d.daylight_duration[0])],
+      ['Moon', `${T(m.phase)}, ${m.illum}%`], full ? ['Next full moon', `${MON[full.date.getMonth()]} ${full.date.getDate()}`] : null]
+      .filter(Boolean).map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join('');
+    $('outlook').innerHTML = [1, 2, 3, 4].map(i => {
+      const day = new Date(d.time[i] + 'T12:00');
+      return `<tr><td>${T(D.DAYS_FULL[day.getDay()])}</td><td>${wxIcon(D.wxKind(d.weather_code[i]))}</td><td>${D.WMO_CARD[d.weather_code[i]] || ''}</td><td>${num(d.temperature_2m_max[i])}° / ${num(d.temperature_2m_min[i])}°</td></tr>`;
+    }).join('');
+  }
+  const st = D.statusItems();
+  $('alert').hidden = !st.length;
+  $('alert').textContent = st.length ? `Bulletin: ${st[0].text.replace('⚠ ', '')}` : '';
+}
+
+function renderCal() {
+  if (!S.bundle?.events) return;
+  const M = D.monthModel(new Date(), 2);
+  $('mTitle').innerHTML = `${MON[M.month]} <i>${M.year}</i>`;
+  const cals = S.bundle.calendars || [];
+  $('legend').innerHTML = cals.length > 1 ? cals.map(c => `<span style="--c:${esc(c.color)}">${esc(c.name)}</span>`).join('') : '';
+  $('weeks').innerHTML = M.weeks.map(wk => {
+    let h = '';
+    wk.days.forEach((d, i) => {
+      h += `<div class="cell${d.isToday ? ' today' : ''}" style="grid-column:${i + 1};grid-row:1/-1"></div>`;
+      const fc = !d.isPast && d.fc ? `<small>${num(d.fc.hi)}°</small>` : '';
+      h += `<div class="num${d.isToday ? ' today' : ''}${d.inMonth ? '' : ' other'}" style="grid-column:${i + 1};grid-row:1"><span>${d.date.getDate()}</span>${fc}</div>`;
+    });
+    wk.bars.forEach(b => {
+      h += `<div class="bar${b.contL ? ' contL' : ''}${b.contR ? ' contR' : ''}" style="grid-column:${b.col + 1}/span ${b.span};grid-row:${b.lane + 2};--cbg:${D.hexRgba(D.calColor(b.ev), .18)}">${b.contL ? '… ' : ''}${esc(b.ev.t)}${b.contR ? ' …' : ''}</div>`;
+    });
+    wk.timed.forEach((evs, i) => {
+      h += `<div class="list" style="grid-column:${i + 1};grid-row:${wk.lanes + 2}">` + evs.map(ev => {
+        const t = D.evTime(ev, wk.days[i].date, true) ? tm(new Date(ev.s)) : '';
+        return `<div class="ev">${t ? `<span class="t">${t}</span> ` : ''}${esc(ev.t)}</div>`;
+      }).join('') + (wk.hiddenPerCol[i] ? `<div class="ev more">and ${wk.hiddenPerCol[i]} more</div>` : '') + '</div>';
+    });
+    return `<div class="wk${wk.past ? ' past' : ''}" style="grid-template-rows:auto ${'auto '.repeat(wk.lanes)}minmax(0,1fr)">${h}</div>`;
+  }).join('');
+  document.querySelectorAll('#weeks .list').forEach(l => D.fitList(l, 'ev more', n => `and ${n} more`));
+  const nx = D.nextEvent();
+  $('footL').textContent = nx ? `Next on the calendar: ${nx.ev.t}, ${nx.day ? 'tomorrow' : 'today'} at ${tm(new Date(nx.ev.s))}` : '';
+}
+
+let slot = 0;
+function nextPhoto() {
+  const slots = S.photoSlots;
+  if (!slots.length) return;
+  const s = slots[slot++ % slots.length], urls = s.map(p => D.photoUrl(p.u, s.length > 1 ? 500 : 900, 700));
+  Promise.all(urls.map(u => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = u; })))
+    .then(() => { $('photo').innerHTML = urls.map(u => `<img src="${u}" alt="">`).join(''); }).catch(() => {});
+}
+
+D.on('tick', now => {
+  const night = D.isNight(now);
+  $('night').hidden = !night;
+  if (night) { $('nC').textContent = `${now.getHours() % 12 || 12}:${D.pad2(now.getMinutes())}`; $('nD').textContent = $('dl').textContent; }
+});
+D.on('weather', renderWx); D.on('history', renderWx); D.on('nws', renderWx); D.on('alerts', renderWx);
+D.on('bundle', () => { renderCal(); renderWx(); });
+$('night').addEventListener('pointerup', D.wake);
+(async () => {
+  if (!await D.start()) return;
+  document.fonts?.ready.then(() => { renderCal(); renderWx(); });
+  nextPhoto(); setInterval(nextPhoto, D.CFG.photoSecs * 2000);
+  setInterval(renderCal, 5 * 60e3);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard themes</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #0d0e11; color: #e9eaee; font: 15px/1.4 system-ui, sans-serif; padding: 28px; }
+h1 { font-weight: 600; font-size: 22px; margin-bottom: 4px; }
+p.lead { color: #8b90a0; margin-bottom: 22px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 24px; }
+.card { background: #16181d; border-radius: 14px; overflow: hidden; }
+.frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.meta { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+.meta b { font-size: 16px; }
+.meta span { color: #8b90a0; font-size: 13px; }
+.meta a { color: #fff; background: #3a6df0; text-decoration: none; padding: 6px 14px; border-radius: 8px; font-weight: 600; }
+.toggle { margin-bottom: 18px; color: #8b90a0; }
+.toggle a { color: #6c9cff; }
+</style>
+</head>
+<body>
+<h1>Dashboard themes</h1>
+<p class="lead">All six themes use the same live data. On the screen, open one full-size and bookmark it (or set it as the Fully Kiosk start URL).</p>
+<div class="toggle" id="toggle"></div>
+<div class="grid" id="grid"></div>
+<script>
+const THEMES = [
+  ['90s Weather Channel', './', 'Rotating slides, ticker, radar, trends. Music: Weather Channel jazz.'],
+  ['Modern', 'themes/modern/', 'Everything on one screen: month, clock, photos, forecast. Music: rainy-night jazz-hop.'],
+  ['Classic Almanac', 'themes/classic/', 'Broadsheet newspaper: NWS forecast as the lead story. Music: Weather Channel jazz.'],
+  ["80s Synthwave", 'themes/80s/', 'Neon grid, chrome type, VHS photos, dark radar. Music: Miami 1987 synthwave.'],
+  ['Teletext', 'themes/teletext/', 'Ceefax-style pages with fastext buttons and pixel photos. Music: jazz-hop.'],
+  ['Split-Flap', 'themes/splitflap/', 'Airport departures board for the calendar and forecast. Music: Weather Channel jazz.'],
+];
+const demo = new URLSearchParams(location.search).has('demo');
+document.getElementById('toggle').innerHTML = demo
+  ? 'Showing demo data. <a href="?">Show real data</a>' : 'Showing real data. <a href="?demo">Show demo data</a>';
+const q = (demo ? 'demo&' : '') + 'noreload&music=off';
+document.getElementById('grid').innerHTML = THEMES.map(([name, url, note]) => `
+  <div class="card"><div class="frame"><iframe loading="lazy" src="${url}?${q}"></iframe></div>
+  <div class="meta"><div><b>${name}</b><br><span>${note}</span></div><a href="${url}" target="_top">Open</a></div></div>`).join('');
+const fit = () => document.querySelectorAll('.frame').forEach(f => (f.firstElementChild.style.transform = `scale(${f.clientWidth / 1920})`));
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

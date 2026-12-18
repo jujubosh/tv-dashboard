@@ -22,16 +22,6 @@
   <div class="loading-msg">ACQUIRING LOCAL DATA...</div>
 </div>
 
-<!-- Shown only when the data bundle is encrypted and this device has no code yet -->
-<div class="setup-screen" id="setupScreen" hidden>
-  <div class="logo big"><div class="logo-text" data-logo></div></div>
-  <div class="setup-title">ENTER ACCESS CODE</div>
-  <form id="setupForm" autocomplete="off">
-    <input id="setupInput" type="password" spellcheck="false" autocapitalize="off" placeholder="PASSPHRASE">
-    <button type="submit">GO</button>
-  </form>
-  <div class="setup-msg" id="setupMsg">Only needed once per device. It's the DASH_PASSPHRASE secret.</div>
-</div>
 
 <div class="app" id="app">
   <header class="header">
@@ -82,18 +72,24 @@
 
       <!-- MONTH CALENDAR -->
       <section class="slide" data-slide="month">
-        <div class="month-head">
-          <div class="month-title" id="monthTitle"></div>
-          <div class="cal-legend" id="calLegend"></div>
+        <div class="month-layout">
+          <div class="month-main">
+            <div class="month-head">
+              <div class="month-title" id="monthTitle"></div>
+              <div class="cal-legend" id="calLegend"></div>
+            </div>
+            <div class="month-dow" id="monthDow"></div>
+            <div class="month-weeks" id="monthWeeks"></div>
+          </div>
+          <aside class="month-side" id="monthSide"></aside>
         </div>
-        <div class="month-grid" id="monthGrid"></div>
       </section>
 
       <!-- PHOTOS -->
       <section class="slide slide-bleed" data-slide="photos">
         <div class="photo-wrap">
-          <div class="photo-layer" id="photoA"><div class="photo-bg"></div><img alt=""></div>
-          <div class="photo-layer" id="photoB"><div class="photo-bg"></div><img alt=""></div>
+          <div class="photo-layer" id="photoA"><div class="photo-bg"></div><div class="photo-imgs"></div></div>
+          <div class="photo-layer" id="photoB"><div class="photo-bg"></div><div class="photo-imgs"></div></div>
           <div class="photo-count" id="photoCount"></div>
         </div>
       </section>
@@ -160,9 +156,10 @@
 </div>
 
 <div class="toast" id="toast" hidden></div>
-<audio id="bgMusic" loop preload="none"></audio>
 
+<script>window.DASH_MUSIC = 1;</script>
 <script src="config.js"></script>
+<script src="core.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
