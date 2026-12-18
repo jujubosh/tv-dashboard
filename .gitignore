@@ -4,5 +4,3 @@ __pycache__/
 .DS_Store
 data/bundle.local.json
 
-# Music stays local until we decide how to host it (public repo)
-music/*.mp3
