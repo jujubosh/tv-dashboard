@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+.DS_Store
+data/bundle.local.json
+music.mp3

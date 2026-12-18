@@ -1,0 +1,64 @@
+name: Refresh data & deploy
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/requirements.txt
+      - name: Build encrypted data bundle
+        env:
+          CAL_ICS_URLS: ${{ secrets.CAL_ICS_URLS }}
+          PHOTOS_ALBUM_URLS: ${{ secrets.PHOTOS_ALBUM_URLS }}
+          AMBIENT_API_KEY: ${{ secrets.AMBIENT_API_KEY }}
+          AMBIENT_APP_KEY: ${{ secrets.AMBIENT_APP_KEY }}
+          AMBIENT_MAC: ${{ secrets.AMBIENT_MAC }}
+          DASH_PASSPHRASE: ${{ secrets.DASH_PASSPHRASE }}
+          DASH_TZ: America/New_York
+        run: |
+          if [ -z "$DASH_PASSPHRASE" ]; then
+            echo "::warning::DASH_PASSPHRASE secret not set: deploying the site without calendar/photo/station data (use ?demo)"
+            exit 0
+          fi
+          python scripts/refresh_data.py
+      - name: Commit bundle if it changed
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bundle.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Refresh data bundle" && git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Pushes made with the workflow token don't trigger workflows, so deploy here.
+      # Scheduled runs only redeploy when the bundle actually changed.
+      - if: github.event_name != 'schedule' || steps.commit.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+      - if: github.event_name != 'schedule' || steps.commit.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - if: github.event_name != 'schedule' || steps.commit.outputs.changed == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4

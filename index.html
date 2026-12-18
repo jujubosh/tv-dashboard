@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a0a3e">
+<link rel="manifest" href="manifest.webmanifest">
+<title>The Weather Station</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="bg-layer bg-gradient"></div>
+<div class="bg-timeshift" id="bgTimeshift"></div>
+<div class="crt-overlay"></div>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="logo big"><div class="logo-text" data-logo></div></div>
+  <div class="loading-msg">ACQUIRING LOCAL DATA...</div>
+</div>
+
+<!-- Shown only when the data bundle is encrypted and this device has no code yet -->
+<div class="setup-screen" id="setupScreen" hidden>
+  <div class="logo big"><div class="logo-text" data-logo></div></div>
+  <div class="setup-title">ENTER ACCESS CODE</div>
+  <form id="setupForm" autocomplete="off">
+    <input id="setupInput" type="password" spellcheck="false" autocapitalize="off" placeholder="PASSPHRASE">
+    <button type="submit">GO</button>
+  </form>
+  <div class="setup-msg" id="setupMsg">Only needed once per device. It's the DASH_PASSPHRASE secret.</div>
+</div>
+
+<div class="app" id="app">
+  <header class="header">
+    <div class="header-bg"></div>
+    <div class="header-left">
+      <div class="logo"><div class="logo-text" data-logo></div></div>
+      <div class="header-title" id="slideLabel">Current Conditions</div>
+    </div>
+    <div class="header-temp" id="headerTemp"></div>
+    <div class="header-right">
+      <div class="header-time" id="clock"></div>
+      <div class="header-date" id="dateDisplay"></div>
+      <div class="location-name" id="locationName"></div>
+    </div>
+  </header>
+
+  <main class="content-area">
+    <div class="content-panel" id="panel">
+
+      <!-- CURRENT CONDITIONS (station) -->
+      <section class="slide" data-slide="current">
+        <div class="current-layout">
+          <div class="current-left">
+            <div class="wx-icon-xl" id="curIcon"></div>
+            <div class="temp-hero" id="curTemp">--°</div>
+            <div class="cond-desc" id="curDesc">--</div>
+            <div class="feels-sub" id="curFeels"></div>
+          </div>
+          <div class="current-right">
+            <div class="kv-grid" id="curGrid"></div>
+            <div class="station-foot" id="curFoot"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATION REPORT -->
+      <section class="slide" data-slide="station">
+        <div class="station-boxes" id="stationBoxes"></div>
+      </section>
+
+      <!-- 24-HOUR TRENDS -->
+      <section class="slide" data-slide="trends">
+        <div class="trend-wrap">
+          <div class="trend-box"><div class="trend-label">TEMPERATURE <span class="leg t">━ TEMP</span> <span class="leg d">┅ DEW POINT</span></div><canvas id="chartTemp"></canvas></div>
+          <div class="trend-box"><div class="trend-label">BAROMETER <span id="baroTrendLbl"></span></div><canvas id="chartBaro"></canvas></div>
+        </div>
+      </section>
+
+      <!-- MONTH CALENDAR -->
+      <section class="slide" data-slide="month">
+        <div class="month-head">
+          <div class="month-title" id="monthTitle"></div>
+          <div class="cal-legend" id="calLegend"></div>
+        </div>
+        <div class="month-grid" id="monthGrid"></div>
+      </section>
+
+      <!-- PHOTOS -->
+      <section class="slide slide-bleed" data-slide="photos">
+        <div class="photo-wrap">
+          <div class="photo-layer" id="photoA"><div class="photo-bg"></div><img alt=""></div>
+          <div class="photo-layer" id="photoB"><div class="photo-bg"></div><img alt=""></div>
+          <div class="photo-count" id="photoCount"></div>
+        </div>
+      </section>
+
+      <!-- EXTENDED FORECAST -->
+      <section class="slide" data-slide="extended">
+        <div class="forecast-cards" id="extendedForecast"></div>
+      </section>
+
+      <!-- LOCAL FORECAST TEXT -->
+      <section class="slide" data-slide="local">
+        <div class="forecast-paragraph" id="forecastText"></div>
+      </section>
+
+      <!-- WEEK AHEAD -->
+      <section class="slide" data-slide="upcoming">
+        <div id="upcomingWrap"></div>
+      </section>
+
+      <!-- RADAR -->
+      <section class="slide slide-bleed" data-slide="radar">
+        <div class="radar-wrap">
+          <div class="radar-img" id="radarImg"></div>
+          <div class="radar-time" id="radarTime"></div>
+          <div class="radar-legend">
+            <span><i style="background:#00e000"></i>LIGHT</span>
+            <span><i style="background:#ffff00"></i>MOD</span>
+            <span><i style="background:#ff0000"></i>HEAVY</span>
+            <span><i style="background:#ff00ff"></i>SEVERE</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALMANAC -->
+      <section class="slide" data-slide="almanac">
+        <div class="almanac-sun" id="almanacSun"></div>
+        <div class="moon-row" id="moonRow"></div>
+      </section>
+
+      <!-- ALERTS -->
+      <section class="slide" data-slide="alerts">
+        <div class="alert-wrap" id="alertWrap"></div>
+      </section>
+
+      <div class="slide-dots" id="slideDots"></div>
+      <div class="pause-badge" id="pauseBadge" hidden>❚❚ PAUSED</div>
+    </div>
+  </main>
+
+  <footer class="bottom-section">
+    <div class="bottom-stripe"></div>
+    <div class="bottom-bar" id="bottomBar">
+      <div class="ticker-track" id="tickerTrack"><span class="ticker-text">LOADING WEATHER DATA...</span></div>
+    </div>
+  </footer>
+</div>
+
+<!-- Night mode -->
+<div class="night" id="night" hidden>
+  <div class="night-time" id="nightTime"></div>
+  <div class="night-date" id="nightDate"></div>
+  <div class="night-temp" id="nightTemp"></div>
+  <div class="night-next" id="nightNext"></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<audio id="bgMusic" loop preload="none"></audio>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
