@@ -107,7 +107,10 @@ body { text-shadow: 0 0 0.15em currentColor; }
   font: italic bold 2.9rem var(--sans); color: var(--yellow);
   text-shadow: 2px 2px 4px rgba(0,0,0,.6); white-space: nowrap;
 }
-.header-temp { flex: 1; text-align: center; text-shadow: 2px 2px 4px rgba(0,0,0,.6); }
+.header-temp { flex: 1; display: flex; justify-content: center; gap: 2.6rem; text-align: center; text-shadow: 2px 2px 4px rgba(0,0,0,.6); }
+.wind-cv { display: block; width: 17rem; height: 17rem; margin: .8rem auto 0; }
+.ht-blk.in { padding-left: 2.6rem; border-left: 2px solid rgba(255,255,255,.15); }
+.ht-blk.in .ht-val { color: var(--orange-peach); }
 .ht-val { font-size: 3.1rem; font-weight: bold; color: var(--bright); line-height: 1; }
 .ht-feels { font-size: 1.15rem; color: var(--dim); }
 .header-right { text-align: right; text-shadow: 2px 2px 4px rgba(0,0,0,.6); }

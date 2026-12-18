@@ -9,7 +9,10 @@ const { num, esc, compass, clock12, shortTime, DAYS, MONTHS, MONTHS_FULL, WMO_LO
 function renderHeaderTemp() {
   const c = D.current();
   if (c.temp == null) return;
-  $('headerTemp').innerHTML = `<div class="ht-val">${num(c.temp)}°F</div><div class="ht-feels">FEELS LIKE ${num(c.feels)}°</div>`;
+  const inside = S.station?.tempinf;
+  $('headerTemp').innerHTML =
+    `<div class="ht-blk"><div class="ht-val">${num(c.temp)}°F</div><div class="ht-feels">OUTSIDE · FEELS ${num(c.feels)}°</div></div>` +
+    (inside != null ? `<div class="ht-blk in"><div class="ht-val">${num(inside)}°F</div><div class="ht-feels">INSIDE · ${num(S.station.humidityin)}% RH</div></div>` : '');
   $('locationName').textContent = (S.locName || '').toUpperCase();
 }
 const uvSpan = uv => `<span class="${uv >= 8 ? 'warn' : uv >= 6 ? 'caution' : ''}">${uv}</span>`;
@@ -62,11 +65,12 @@ function renderStation() {
       </div></div>
     <div class="sbox"><h3>WIND</h3>
       <div class="big">${calm ? 'CALM' : `${compass(st.winddir)} ${num(st.windspeedmph)}`}<small>${calm ? '' : ' MPH'}</small></div>
+      <canvas class="wind-cv" id="windCv" width="640" height="640"></canvas>
       <div class="rows">
         ${row('GUSTING', `${num(st.windgustmph)} MPH`)}
         ${st.windspdmph_avg10m != null ? row('10-MIN AVG', `${num(st.windspdmph_avg10m)} MPH`) : ''}
         ${row('PEAK TODAY', `${num(st.maxdailygust)} MPH`)}
-        ${row('DIRECTION', `${num(st.winddir)}°`)}
+        ${row('DIRECTION', `${num(st.winddir)}° FROM ${compass(st.winddir)}`)}
       </div></div>
     <div class="sbox"><h3>INSIDE &amp; SKY</h3>
       <div class="big">${num(st.tempinf)}°<small> INSIDE</small></div>
@@ -75,8 +79,9 @@ function renderStation() {
         ${row('UV INDEX', uvSpan(Math.round(st.uv ?? 0)))}
         ${row('SOLAR', `${num(st.solarradiation)} W/M²`)}
         ${st.lightning_day != null ? row('LIGHTNING TODAY', num(st.lightning_day)) : ''}
-        ${st.lightning_day > 0 && st.lightning_distance != null ? row('LAST STRIKE', `${num(st.lightning_distance, 1)} MI`) : ''}
+        ${st.lightning_time ? row('LAST STRIKE', `${(() => { const t = new Date(st.lightning_time); return Date.now() - t < 864e5 ? clock12(t) : `${MONTHS[t.getMonth()]} ${t.getDate()}`; })()} · ${num(st.lightning_distance, 1)} MI`) : ''}
       </div></div>`;
+  D.windCompass($('windCv'), { accent: '#ffdd44', font: "700 {s}px 'Share Tech Mono', monospace" });
 }
 
 function renderExtended() {

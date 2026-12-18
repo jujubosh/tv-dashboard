@@ -42,6 +42,11 @@ window.DASH_CONFIG = {
   // back to Open-Meteo for current conditions.
   stationStaleMins: 20,
 
+  // Wind compass: centred on the station's coordinates from Ambient. If the
+  // house isn't in the middle, set its exact lat/lon here (from Google Maps:
+  // right-click the roof > copy the numbers). zoom 18 ≈ 240 m across, 19 ≈ 120 m.
+  home: { lat: null, lon: null, zoom: 18 },
+
   // Background music. Files live in music/. By default each screen starts on
   // a random track and then plays through the others ('shuffle'); set track
   // to 1, 2 or 3 to always use one. Any screen can override with ?music=2 or

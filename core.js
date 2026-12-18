@@ -199,9 +199,14 @@ function ambFetch(path, extra = '') {   // 1 request/second limit: serialise
   const k = S.bundle?.ambient;
   if (!k) return Promise.reject(new Error('no keys'));
   const run = ambChain.then(async () => {
-    const r = await fetch(`${AMB}${path}?applicationKey=${encodeURIComponent(k.appKey)}&apiKey=${encodeURIComponent(k.apiKey)}${extra}`);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return r.json();
+    // Ambient allows 1 request/second per key; other tabs or screens using the
+    // same key can collide, so back off and retry a few times on 429.
+    for (let attempt = 0; ; attempt++) {
+      const r = await fetch(`${AMB}${path}?applicationKey=${encodeURIComponent(k.appKey)}&apiKey=${encodeURIComponent(k.apiKey)}${extra}`);
+      if (r.ok) return r.json();
+      if (r.status !== 429 || attempt >= 5) throw new Error(`HTTP ${r.status}`);
+      await sleep(1200 + Math.random() * 2500 * (attempt + 1));
+    }
   });
   ambChain = run.catch(() => {}).then(() => sleep(1100));
   return run;
@@ -499,6 +504,81 @@ function mercPx(lat, lon, z) {
   const s = 256 * 2 ** z, r = lat * Math.PI / 180;
   return { x: (lon + 180) / 360 * s, y: (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * s };
 }
+// ══════════════════════════════════════════════════════════════════
+// Wind compass over a north-up aerial photo of home (Esri World Imagery,
+// fetched live). Centre = CFG.home.lat/lon if set, else the station's coords.
+// ══════════════════════════════════════════════════════════════════
+const aerialCache = {};
+async function aerial(size = 512) {
+  const lat = CFG.home?.lat ?? S.lat, lon = CFG.home?.lon ?? S.lon, zoom = CFG.home?.zoom ?? 19;
+  const key = `${size}|${zoom}|${lat.toFixed(5)}|${lon.toFixed(5)}`;
+  if (aerialCache[key]) return aerialCache[key];
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const ctx = cv.getContext('2d'), c = mercPx(lat, lon, zoom), x0 = c.x - size / 2, y0 = c.y - size / 2, jobs = [];
+  for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + size) / 256); ty++)
+    for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + size) / 256); tx++)
+      jobs.push(loadImg(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`)
+        .then(img => ctx.drawImage(img, tx * 256 - x0, ty * 256 - y0)).catch(() => {}));
+  await Promise.all(jobs);
+  return (aerialCache[key] = cv);
+}
+// windCompass(canvas, {accent, font}): draws from S.station (or the forecast when the station is offline).
+// The arrow blows FROM the reported direction across the house; the small notch is the 10-minute average.
+async function windCompass(cv, o = {}) {
+  const st = stationFresh() ? S.station : null, cur = current();
+  const dir = st?.winddir ?? cur.dir, avg = st?.winddir_avg10m, spd = st?.windspeedmph ?? cur.wind, gust = st?.windgustmph ?? cur.gust;
+  const accent = o.accent || '#ffdd44', font = o.font || "700 {s}px 'Roboto Condensed', sans-serif";
+  const img = await aerial(o.size || 512).catch(() => null);
+  const W = cv.width, cx = W / 2, cy = W / 2, R = W * .47, ring = W * .075, ctx = cv.getContext('2d');
+  const P = (deg, r) => [cx + Math.sin(deg * Math.PI / 180) * r, cy - Math.cos(deg * Math.PI / 180) * r];
+  const F = s => font.replace('{s}', Math.round(W * s));
+  ctx.clearRect(0, 0, W, W);
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - ring, 0, 7); ctx.clip();
+  if (img) ctx.drawImage(img, cx - R, cy - R, 2 * R, 2 * R); else { ctx.fillStyle = '#223'; ctx.fill(); }
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(0, 0, W, W);
+  ctx.restore();
+  // bezel with ticks and cardinal letters
+  ctx.lineWidth = ring; ctx.strokeStyle = 'rgba(8,8,14,.88)'; ctx.beginPath(); ctx.arc(cx, cy, R - ring / 2, 0, 7); ctx.stroke();
+  for (let d = 0; d < 360; d += 10) {
+    const big = d % 45 === 0, [x1, y1] = P(d, R - ring * (big ? .15 : .25)), [x2, y2] = P(d, R - ring * (big ? .45 : .4));
+    ctx.strokeStyle = big ? 'rgba(255,255,255,.8)' : 'rgba(255,255,255,.35)'; ctx.lineWidth = big ? W * .006 : W * .003;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  ctx.font = F(.05); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([t, d]) => {
+    const [x, y] = P(d, R - ring * .62); ctx.fillStyle = t === 'N' ? accent : '#fff'; ctx.fillText(t, x, y);
+  });
+  // home marker
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = W * .006;
+  ctx.beginPath(); ctx.arc(cx, cy, W * .014, 0, 7); ctx.fill(); ctx.stroke();
+  if (avg != null) {   // 10-minute average notch on the bezel
+    const [ax, ay] = P(avg, R - ring - W * .005), [bx, by] = P(avg - 4, R - ring - W * .045), [qx, qy] = P(avg + 4, R - ring - W * .045);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(qx, qy); ctx.fill();
+  }
+  if (dir == null || spd == null || spd < 0.5) {
+    ctx.font = F(.075); ctx.fillStyle = '#fff'; ctx.shadowColor = '#000'; ctx.shadowBlur = W * .02;
+    ctx.fillText('CALM', cx, cy + W * .1); ctx.shadowBlur = 0;
+  } else {
+    // the arrow enters at the wind's source and blows across the house
+    const w = W * (.022 + Math.min(spd, 30) / 30 * .03);
+    const [tx, ty] = P(dir, R - ring - W * .06), [hx, hy] = P(dir + 180, R - ring - W * .1);
+    const ang = Math.atan2(hy - ty, hx - tx), head = W * .075;
+    ctx.save(); ctx.lineCap = 'round';
+    for (const [col, extra] of [['rgba(0,0,0,.65)', W * .016], [accent, 0]]) {
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w + extra;
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx - Math.cos(ang) * head * .6, hy - Math.sin(ang) * head * .6); ctx.stroke();
+      const g = extra / 2;
+      ctx.beginPath(); ctx.moveTo(hx + Math.cos(ang) * g, hy + Math.sin(ang) * g);
+      ctx.lineTo(hx - Math.cos(ang - .45) * (head + g), hy - Math.sin(ang - .45) * (head + g));
+      ctx.lineTo(hx - Math.cos(ang + .45) * (head + g), hy - Math.sin(ang + .45) * (head + g)); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.font = F(.026); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.textAlign = 'center';
+  ctx.fillText('IMAGERY © ESRI', cx, cy + R - ring - W * .03);
+  return { dir, avg, spd, gust };
+}
+
 const BASEMAPS = {
   terrain: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/${z <= 8 ? 'World_Physical_Map' : 'World_Shaded_Relief'}/MapServer/tile/${z}/${y}/${x}`,
   // CARTO now watermarks keyless tiles, so the plain maps come from Esri too
@@ -666,6 +746,7 @@ function rotator({ slides, el, available = () => true, onShow, onHide, exitMs = 
 // Tap zones: right third next, left third back, middle pause
 function tapZones(el, { next, prev, toggle }) {
   el.addEventListener('pointerup', e => {
+    if (music.unlockTap) { music.unlockTap = false; return; }
     const x = e.clientX / window.innerWidth;
     if (x > 2 / 3) next?.(); else if (x < 1 / 3) prev?.(); else toggle?.();
   });
@@ -752,8 +833,9 @@ function musicTracks() {
   const t = tracks[(Number(pick) || 1) - 1];
   return t ? [t] : tracks.slice(0, 1);
 }
-function startMusic() {
+function startMusic(e) {
   if (music.playing) return;
+  if (e && music.order.length !== 0) music.unlockTap = true;   // this tap was for sound: don't also pause/skip
   if (!music.audio) {
     music.order = musicTracks();
     if (!music.order.length) return;
@@ -764,20 +846,7 @@ function startMusic() {
     a.onended = () => { music.pos = (music.pos + 1) % music.order.length; a.src = ROOT + 'music/' + music.order[music.pos].file; a.play().catch(() => {}); };
     a.src = ROOT + 'music/' + music.order[0].file;   // shuffled fresh on every load
   }
-  music.audio.play().then(() => { music.playing = true; musicHint(false); }).catch(() => musicHint(true));
-}
-// Browsers refuse sound before the first tap (unless the kiosk allows
-// autoplay). Say so quietly in a corner instead of failing silently.
-function musicHint(show) {
-  let el = document.getElementById('musicHint');
-  if (!show) { el?.remove(); return; }
-  if (el || !document.body) return;
-  el = document.createElement('div');
-  el.id = 'musicHint';
-  el.textContent = '♪ TAP FOR MUSIC';
-  el.style.cssText = 'position:fixed;right:1.2rem;bottom:1.2rem;z-index:99;padding:.4rem .9rem;border-radius:99rem;' +
-    'background:rgba(0,0,0,.6);color:#fff;font:600 1.1rem system-ui,sans-serif;letter-spacing:.08em;pointer-events:none';
-  document.body.appendChild(el);
+  music.audio.play().then(() => (music.playing = true)).catch(() => (music.unlockTap = false));   // blocked until the first touch unless the kiosk allows autoplay
 }
 // Kiosk browsers that allow autoplay can still start late; try again when the page becomes visible.
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && startMusic());
@@ -847,6 +916,6 @@ window.Dash = {
   wxEmoji, wxKind, current, forecastFor, hourly, pressureTrend, observedHiLo, stationFresh, dewPointF,
   localForecastText, moonNow, nextMoonPhases,
   calColor, calName, eventsOn, evTime, nextEvent, monthModel, fitList, isMultiDay,
-  photoUrl, startMusic, buildRadar, playRadar, statusItems, tickerItems, rotator, tapZones, isNight, wake,
+  photoUrl, startMusic, buildRadar, playRadar, windCompass, statusItems, tickerItems, rotator, tapZones, isNight, wake,
 };
 })();
