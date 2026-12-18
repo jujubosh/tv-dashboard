@@ -747,7 +747,7 @@ function musicTracks() {
   const tracks = (m.tracks || []).filter(t => t.file);
   const q = QS.get('music');
   if (q === 'off' || (!m.enabled && !q) || !tracks.length) return [];
-  const pick = q && q !== 'shuffle' ? Number(q) : (m.track ?? window.DASH_MUSIC ?? 1);
+  const pick = q && q !== 'shuffle' ? Number(q) : (m.track ?? 'shuffle');
   if (pick === 'shuffle' || q === 'shuffle') return tracks.slice().sort(() => Math.random() - 0.5);
   const t = tracks[(Number(pick) || 1) - 1];
   return t ? [t] : tracks.slice(0, 1);
@@ -762,17 +762,25 @@ function startMusic() {
     a.volume = CFG.music?.volume ?? 0.35;
     a.loop = music.order.length === 1;
     a.onended = () => { music.pos = (music.pos + 1) % music.order.length; a.src = ROOT + 'music/' + music.order[music.pos].file; a.play().catch(() => {}); };
-    const saved = (() => { try { return JSON.parse(sessionStorage.getItem('dash.music') || 'null'); } catch { return null; } })();
-    const si = saved ? music.order.findIndex(t => t.file === saved.file) : -1;
-    if (si >= 0) music.pos = si;
-    a.src = ROOT + 'music/' + music.order[music.pos].file;
-    if (si >= 0 && saved.t > 0) a.addEventListener('loadedmetadata', () => { if (saved.t < a.duration) a.currentTime = saved.t; }, { once: true });
-    const remember = () => { if (!a.paused) sessionStorage.setItem('dash.music', JSON.stringify({ file: music.order[music.pos].file, t: a.currentTime })); };
-    setInterval(remember, 3000);
-    window.addEventListener('pagehide', remember);
+    a.src = ROOT + 'music/' + music.order[0].file;   // shuffled fresh on every load
   }
-  music.audio.play().then(() => (music.playing = true)).catch(() => {});
+  music.audio.play().then(() => { music.playing = true; musicHint(false); }).catch(() => musicHint(true));
 }
+// Browsers refuse sound before the first tap (unless the kiosk allows
+// autoplay). Say so quietly in a corner instead of failing silently.
+function musicHint(show) {
+  let el = document.getElementById('musicHint');
+  if (!show) { el?.remove(); return; }
+  if (el || !document.body) return;
+  el = document.createElement('div');
+  el.id = 'musicHint';
+  el.textContent = '♪ TAP FOR MUSIC';
+  el.style.cssText = 'position:fixed;right:1.2rem;bottom:1.2rem;z-index:99;padding:.4rem .9rem;border-radius:99rem;' +
+    'background:rgba(0,0,0,.6);color:#fff;font:600 1.1rem system-ui,sans-serif;letter-spacing:.08em;pointer-events:none';
+  document.body.appendChild(el);
+}
+// Kiosk browsers that allow autoplay can still start late; try again when the page becomes visible.
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && startMusic());
 ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, startMusic));
 
 // ══════════════════════════════════════════════════════════════════
