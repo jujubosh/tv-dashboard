@@ -1,1 +1,286 @@
-{"v": 1, "alg": "AES-256-GCM", "kdf": "PBKDF2-SHA256", "iter": 200000, "salt": "TIVDA/g88ccrErw7CrPALg==", "iv": "eD+kNzfHGXDNiOau", "ct": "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", "h": "a3209cb9ca9656508b0f8e7d0f9d771f40b03908f636ffb3346695059f0595cd"}
+{
+ "v": 1,
+ "generated": "2026-12-18",
+ "tz": "America/New_York",
+ "errors": [],
+ "calendars": [
+  {
+   "name": "Family",
+   "color": "#ffdd44"
+  },
+  {
+   "name": "Holidays",
+   "color": "#ff8866"
+  }
+ ],
+ "events": [
+  {
+   "t": "Dr Appt",
+   "s": "2026-11-24T11:30:00-05:00",
+   "e": "2026-11-24T13:00:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": "Pineville"
+  },
+  {
+   "t": "Thanksgiving Day",
+   "s": "2026-11-26",
+   "e": "2026-11-27",
+   "d": true,
+   "c": 1,
+   "loc": ""
+  },
+  {
+   "t": "Black Friday",
+   "s": "2026-11-27",
+   "e": "2026-11-28",
+   "d": true,
+   "c": 1,
+   "loc": ""
+  },
+  {
+   "t": "Appointment with Breast MRI",
+   "s": "2026-12-04T13:00:00-05:00",
+   "e": "2026-12-04T14:00:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": "317 Patricia Lane, Fort Mill, SC 29708"
+  },
+  {
+   "t": "Help kathy unpack",
+   "s": "2026-12-05",
+   "e": "2026-12-06",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "Golf",
+   "s": "2026-12-05T12:00:00-05:00",
+   "e": "2026-12-05T17:00:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "E In-Office Day",
+   "s": "2026-12-09",
+   "e": "2026-12-10",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "Ski Apres Drop In",
+   "s": "2026-12-09T18:00:00-05:00",
+   "e": "2026-12-09T21:00:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "Dentist follow up",
+   "s": "2026-12-11T09:00:00-05:00",
+   "e": "2026-12-11T10:00:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": "Lake Wylie Family Dentistry\n1100 Village Harbor Dr, Clover, SC  29710, United States"
+  },
+  {
+   "t": "IPL Facial",
+   "s": "2026-12-11T10:30:00-05:00",
+   "e": "2026-12-11T12:30:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": "Ideal Image\n6000 Fairview Rd, Unit 275, Charlotte, NC 28210, United States"
+  },
+  {
+   "t": "Sanger Heart",
+   "s": "2026-12-11T11:45:00-05:00",
+   "e": "2026-12-11T12:45:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": "10650 Park Road, Suite 220, CHARLOTTE NC 28210-8542"
+  },
+  {
+   "t": "Par 3 Ugly Sweater ❤️",
+   "s": "2026-12-19",
+   "e": "2026-12-20",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "Hair with Em",
+   "s": "2026-12-19T13:00:00-05:00",
+   "e": "2026-12-19T16:00:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "Bestie hang",
+   "s": "2026-12-19T19:00:00-05:00",
+   "e": "2026-12-20T12:00:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "Christmas Eve",
+   "s": "2026-12-24",
+   "e": "2026-12-25",
+   "d": true,
+   "c": 1,
+   "loc": ""
+  },
+  {
+   "t": "Christmas Day",
+   "s": "2026-12-25",
+   "e": "2026-12-26",
+   "d": true,
+   "c": 1,
+   "loc": ""
+  },
+  {
+   "t": "New Year's Eve",
+   "s": "2026-12-31",
+   "e": "2027-01-01",
+   "d": true,
+   "c": 1,
+   "loc": ""
+  },
+  {
+   "t": "Cardiac preventative care",
+   "s": "2026-12-31T11:45:00-05:00",
+   "e": "2026-12-31T12:45:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": "10650 Park Road\nSuite 220\nCHARLOTTE NC 28210-8542"
+  },
+  {
+   "t": "New Year's Day",
+   "s": "2027-01-01",
+   "e": "2027-01-02",
+   "d": true,
+   "c": 1,
+   "loc": ""
+  },
+  {
+   "t": "Justin Bday",
+   "s": "2027-01-05",
+   "e": "2027-01-06",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "E In-Office Day",
+   "s": "2027-01-06",
+   "e": "2027-01-07",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "One Club Championship",
+   "s": "2027-01-09",
+   "e": "2027-01-10",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "One Club Tournament",
+   "s": "2027-01-09",
+   "e": "2027-01-10",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "MANTS - Baltimore",
+   "s": "2027-01-13",
+   "e": "2027-01-15",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "Martin Luther King Jr. Day",
+   "s": "2027-01-18",
+   "e": "2027-01-19",
+   "d": true,
+   "c": 1,
+   "loc": ""
+  },
+  {
+   "t": "E In-Office Day",
+   "s": "2027-02-03",
+   "e": "2027-02-04",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "Wedding in CO",
+   "s": "2027-02-06",
+   "e": "2027-02-09",
+   "d": true,
+   "c": 0,
+   "loc": ""
+  },
+  {
+   "t": "VW Tree Burning",
+   "s": "2027-02-06T18:30:00-05:00",
+   "e": "2027-02-06T22:30:00-05:00",
+   "d": false,
+   "c": 0,
+   "loc": "Metrolina Greenhouses\n16400 Huntersville Concord Rd, Huntersville, NC 28078, United States"
+  }
+ ],
+ "calendarUpdated": "2026-12-18",
+ "photos": [
+  {
+   "u": "https://lh3.googleusercontent.com/pw/AP1GczPQ42EUIwqWp0qbkL2zmd9n8t4EzkI6clc5hYeOEcPODT4JHDlmASUry-0Nk2DeJk3xK98kRgEdyLlxnF6ypYFfGquHexYG9G4fuQeOiRAuAXFJwBWz",
+   "w": 4284,
+   "h": 5712
+  },
+  {
+   "u": "https://lh3.googleusercontent.com/pw/AP1GczNY_DZm7SJ9MlyGXlckBHCn61QlyNQRLkeWCjY6mmQdJc_2TUYAUlNKOrc43MgpTQdeE0Qvjn-IZXWT7aoSO0yG3NubvB6L6YZSaub1l2E0USgDZszW",
+   "w": 2931,
+   "h": 3908
+  },
+  {
+   "u": "https://lh3.googleusercontent.com/pw/AP1GczMklcAgM_4NBBh4d3QtEsdMCkdkkbP3O6yUm9q5y6scLAUK_4fb62BD9iW6znH7c0e2cGWSLb6XGgt4m5lWahfsMNGaw7k_Sj9CKRHTtU6UEkghOPis",
+   "w": 3476,
+   "h": 3145
+  },
+  {
+   "u": "https://lh3.googleusercontent.com/pw/AP1GczOThs2nGYMP4NhEJ9OXGbGXE8XMs0dhEmf2VL2A9QkGRUk6MRQ4mT6BmER16nIhJaAZRX5c8a_JFfvtmFKxxasJFMZWyWQwLft3NvdONWEvJjgLjZCL",
+   "w": 1179,
+   "h": 1589
+  },
+  {
+   "u": "https://lh3.googleusercontent.com/pw/AP1GczNzBexIpAOpIZhy2ejtzB12LzdvJ7GjSOxmNi1PKzuHqLjEt62Aorbd9Rt4OWyclMe1JtPbZ72wzhSm-UNQEwUThnQct8I3_UPvJg47wz9lsm0i6e2y",
+   "w": 1179,
+   "h": 1196
+  },
+  {
+   "u": "https://lh3.googleusercontent.com/pw/AP1GczOMdXDd3tPT95e825w-7MHYKpLciWTu42x_okZAklMbAhy1Ih4N5zo4OmPchqPgf09MU34wl8KVh9ogF3-eIE30yl2gaO5wrFway2bikHchvikV2Ww6",
+   "w": 3024,
+   "h": 4032
+  },
+  {
+   "u": "https://lh3.googleusercontent.com/pw/AP1GczPiu7HMxbs1woVBAVT2AmWGkzR0RPLNOOuercdZBYJ0vcrCTeyC1A3HHtHe-99KmvO603m9LHEzIkFqiOd7OULbiDtN-u_h5jDGMyklU8ljwqETcdGe",
+   "w": 4284,
+   "h": 5712
+  }
+ ],
+ "photosUpdated": "2026-12-18",
+ "ambient": {
+  "apiKey": "F8:B3:B7:82:16:16",
+  "appKey": "fc6d1e3e964746ee9eef7688e30c93e1ba3918bcb54c49eba4d85de590c6f800",
+  "mac": "F8:B3:B7:82:16:16"
+ }
+}
