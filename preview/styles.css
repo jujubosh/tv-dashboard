@@ -461,6 +461,23 @@ body.holiday .header { overflow: visible; height: 13vh; padding-top: 1.85rem; }
   40%, 60% { opacity: .5; }
 }
 
+/* Santa over the radar map: one pass per 12s slide, replayed while pinned or paused */
+.santa-fly {
+  position: absolute; top: 13%; left: 0; width: 100%; pointer-events: none;
+  transform: translateX(-24rem);
+}
+.santa-fly svg {
+  display: block; width: 22rem; overflow: visible;
+  filter: drop-shadow(0 .15rem .25rem rgba(0,0,0,.7));
+}
+.slide.active .santa-fly { animation: santaFly 12s linear infinite; }
+.slide.active .santa-fly svg { animation: santaBob 2.4s ease-in-out infinite alternate; }
+.slide.active .santa-fly .leg-f { animation: gallop .35s ease-in-out infinite alternate; transform-origin: 22px 22px; }
+.slide.active .santa-fly .leg-b { animation: gallop .35s ease-in-out infinite alternate-reverse; transform-origin: 9px 22px; }
+@keyframes santaFly { 0%, 6% { transform: translateX(-24rem); } 88%, 100% { transform: translateX(100%); } }
+@keyframes santaBob { from { transform: translateY(.9rem) rotate(-3deg); } to { transform: translateY(-.9rem) rotate(1deg); } }
+@keyframes gallop { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+
 /* A few quiet snowflakes — cable-weather purple, not a snowstorm */
 body.holiday .header-bg::after {
   background:
