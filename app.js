@@ -431,7 +431,6 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
       const n = 9; // dense within each section — same drape look as before
       const wireY = t => 0.25 + Math.sin(t * Math.PI) * 1.7 + Math.sin(t * Math.PI * 2) * 0.45;
       let html = '';
-      let bulbId = 0;
       for (let s = 0; s < sections; s++) {
         let bulbs = '', pts = [];
         for (let i = 0; i < n; i++) {
@@ -440,15 +439,10 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
           const y = wireY(t);
           pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
           const c = colors[(i + s) % colors.length];
-          // Occasional blinks on a few bulbs across the sections.
-          const blink = (i === 2 || i === 6)
-            ? ` blink" style="--d:${(0.5 + bulbId * 0.7).toFixed(2)}s;--p:${(2.6 + (bulbId % 4) * 0.4).toFixed(2)}s"`
-            : '"';
-          bulbs += `<g class="xmas-bulb${blink}>` +
+          bulbs += `<g class="xmas-bulb">` +
             `<circle cx="${x.toFixed(2)}" cy="${(y + 1.25).toFixed(2)}" r="1.15" fill="${c}"/>` +
             `<rect x="${(x - 0.45).toFixed(2)}" y="${(y + 0.15).toFixed(2)}" width="0.9" height="0.55" rx="0.15" fill="#3a3a48"/>` +
             `</g>`;
-          bulbId++;
         }
         const left = (s * (100 / sections)).toFixed(3);
         const width = (100 / sections).toFixed(3);
@@ -459,6 +453,13 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
           `</svg>`;
       }
       header.insertAdjacentHTML('afterbegin', html);
+      // Dim one random bulb at a time, at random intervals.
+      const bulbs = [...header.querySelectorAll('.xmas-bulb')];
+      bulbs.forEach(b => b.addEventListener('animationend', () => b.classList.remove('blink')));
+      (function twinkle() {
+        bulbs[Math.floor(Math.random() * bulbs.length)].classList.add('blink');
+        setTimeout(twinkle, 150 + Math.random() * 600);
+      })();
     }
   }
   const ok = await D.start({ radar: { W: 1824, H: 860, zoom: 8, basemap: 'terrain', tint: 'rgba(20,12,50,0.28)' } });

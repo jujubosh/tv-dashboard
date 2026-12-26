@@ -454,14 +454,11 @@ body.holiday .header { overflow: visible; height: 13vh; padding-top: 1.85rem; }
 .xmas-bulb circle {
   filter: drop-shadow(0 0 0.35rem rgba(255, 220, 140, .35));
 }
-/* Occasional blink on a few bulbs — mostly on, brief soft dim */
-.xmas-bulb.blink circle {
-  animation: xmasBlink var(--p, 3s) ease-in-out infinite;
-  animation-delay: var(--d, 0s);
-}
+/* One soft dim; app.js adds .blink to random bulbs */
+.xmas-bulb.blink circle { animation: xmasBlink .7s ease-in-out; }
 @keyframes xmasBlink {
-  0%, 82%, 92%, 100% { opacity: 1; filter: drop-shadow(0 0 0.35rem rgba(255, 220, 140, .35)); }
-  86%, 89% { opacity: .5; filter: drop-shadow(0 0 0.2rem rgba(255, 220, 140, .2)); }
+  0%, 100% { opacity: 1; }
+  40%, 60% { opacity: .5; }
 }
 
 /* A few quiet snowflakes — cable-weather purple, not a snowstorm */
