@@ -432,14 +432,33 @@ body { text-shadow: 0 0 0.15em currentColor; }
 
 /* ── Holiday accents (toggle CFG.holidayDecor; delete this block after) ── */
 body.holiday .header { overflow: visible; }
-.logo { position: relative; }
+.logo { position: relative; z-index: 3; }
+/* Perched on the top-left corner: brim on the box, cone tipped out left of the letters. */
 .santa-hat {
-  position: absolute; top: -0.62rem; right: -0.85rem; width: 3.6rem; height: 3.1rem;
-  pointer-events: none; z-index: 2; overflow: visible;
+  position: absolute; top: -0.75rem; left: -2.05rem; width: 2.25rem; height: 1.75rem;
+  pointer-events: none; z-index: 6; overflow: visible;
   filter: drop-shadow(0 1px 3px rgba(0,0,0,.55));
-  transform: rotate(16deg);
+  transform: rotate(-30deg);
+  transform-origin: 95% 90%;
 }
-.logo.big .santa-hat { top: -1.4rem; right: -1.2rem; width: 5.4rem; height: 4.6rem; }
+.logo.big .santa-hat {
+  top: -1.3rem; left: -3.3rem; width: 3.6rem; height: 2.8rem;
+}
+
+/* Draped lights across the header top */
+.xmas-lights {
+  position: absolute; left: 0; right: 0; top: 0; height: 3.4rem;
+  z-index: 5; pointer-events: none; overflow: visible;
+}
+.xmas-bulb circle {
+  filter: drop-shadow(0 0 0.35rem rgba(255, 220, 140, .35));
+  animation: xmasTwinkle 2.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: .7; }
+  50% { opacity: 1; }
+}
 
 /* A few quiet snowflakes — cable-weather purple, not a snowstorm */
 body.holiday .header-bg::after {

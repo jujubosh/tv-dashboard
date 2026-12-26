@@ -13,7 +13,7 @@ window.DASH_CONFIG = {
   // Text in the blue logo box, top-left. "\n" = new line.
   logoText: 'THE\nWEATHER\nSTATION',
 
-  // Tiny holiday accents (Santa hat on the logo, a few snowflakes).
+  // Tiny holiday accents (Santa hat, header lights, snowflakes).
   // Set false (or delete) after the holidays to remove them.
   holidayDecor: true,
 
