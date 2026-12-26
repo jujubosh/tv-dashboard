@@ -442,7 +442,7 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
           const c = colors[(i + s) % colors.length];
           // Occasional blinks on a few bulbs across the sections.
           const blink = (i === 2 || i === 6)
-            ? ` blink" style="--d:${(0.5 + bulbId * 0.7).toFixed(2)}s;--p:${(3.8 + (bulbId % 4) * 0.5).toFixed(2)}s"`
+            ? ` blink" style="--d:${(0.5 + bulbId * 0.7).toFixed(2)}s;--p:${(2.6 + (bulbId % 4) * 0.4).toFixed(2)}s"`
             : '"';
           bulbs += `<g class="xmas-bulb${blink}>` +
             `<circle cx="${x.toFixed(2)}" cy="${(y + 1.25).toFixed(2)}" r="1.15" fill="${c}"/>` +
