@@ -57,7 +57,7 @@ window.DASH_CONFIG = {
   // ?music=off. Browsers block sound until a first tap unless the kiosk
   // allows autoplay (Fully Kiosk: Web Content Settings > Autoplay Audio).
   music: {
-    enabled: true,
+    enabled: false,
     track: 'shuffle',
     volume: 0.35,
     tracks: [

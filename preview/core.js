@@ -19,7 +19,8 @@
 const CFG = window.DASH_CONFIG;
 const ROOT = window.DASH_ROOT || '';   // themes in subfolders set '../../'
 const QS = new URLSearchParams(location.search);
-const DEMO = QS.has('demo');
+// Hosted preview has no station keys, so always use the built-in demo data.
+const DEMO = true;
 const PIN = QS.get('slide');
 const $ = id => document.getElementById(id);
 const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -889,4 +890,15 @@ async function start(opts = {}) {
   setInterval(maybeReload, 60 * 60e3);
   return true;
 }
+
+window.Dash = {
+  CFG, S, QS, DEMO, PIN, $, rem, on, emit, start, safe,
+  DAYS, DAYS_FULL, MONTHS, MONTHS_FULL, WMO_LONG, WMO_CARD,
+  compass, num, esc, pad2, dayKey, keyDate, addDays, startOfDay, daysBetween, title, clock12, shortTime, hexRgba,
+  wxEmoji, wxKind, current, forecastFor, hourly, pressureTrend, observedHiLo, stationFresh, dewPointF,
+  localForecastText, moonNow, nextMoonPhases,
+  calColor, calName, eventsOn, evTime, nextEvent, monthModel, fitList, isMultiDay,
+  photoUrl, startMusic, buildRadar, playRadar, windCompass, statusItems, tickerItems, rotator, tapZones, isNight, wake,
+};
+})();
 
