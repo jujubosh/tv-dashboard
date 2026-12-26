@@ -423,21 +423,26 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
     document.querySelectorAll('.logo').forEach(logo => {
       if (!logo.querySelector('.santa-hat')) logo.insertAdjacentHTML('beforeend', hatSvg);
     });
-    // Draped C9-style lights across the header top.
+    // Draped C9-style lights across the full header width.
     const header = document.querySelector('.header');
     if (header && !header.querySelector('.xmas-lights')) {
       const colors = ['#e05555', '#3dba6a', '#f0c040', '#5a9be8'];
-      const n = 15;
-      // Double swag: dips under the title, lifts near the clock.
+      const n = 23;
+      // Edge-to-edge double swag.
       const wireY = t => 0.25 + Math.sin(t * Math.PI) * 1.7 + Math.sin(t * Math.PI * 2) * 0.45;
+      // A few bulbs blink occasionally; staggered so they don't flash together.
+      const blinkers = new Set([2, 5, 9, 13, 17, 20]);
       let bulbs = '', pts = [];
       for (let i = 0; i < n; i++) {
         const t = i / (n - 1);
-        const x = 1.8 + t * 96.4;
+        const x = 0.4 + t * 99.2;
         const y = wireY(t);
         pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
         const c = colors[i % colors.length];
-        bulbs += `<g class="xmas-bulb" style="--d:${(i * 0.22).toFixed(2)}s">` +
+        const blink = blinkers.has(i)
+          ? ` blink" style="--d:${(0.4 + i * 0.73).toFixed(2)}s;--p:${(3.6 + (i % 5) * 0.55).toFixed(2)}s"`
+          : '"';
+        bulbs += `<g class="xmas-bulb${blink}>` +
           `<circle cx="${x.toFixed(2)}" cy="${(y + 1.25).toFixed(2)}" r="1.15" fill="${c}"/>` +
           `<rect x="${(x - 0.45).toFixed(2)}" y="${(y + 0.15).toFixed(2)}" width="0.9" height="0.55" rx="0.15" fill="#3a3a48"/>` +
           `</g>`;
