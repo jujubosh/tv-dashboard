@@ -414,10 +414,10 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
   if (CFG.holidayDecor) {
     document.body.classList.add('holiday');
     const hatSvg =
-      '<svg class="santa-hat" viewBox="0 0 36 28" aria-hidden="true">' +
-      '<path fill="#c62828" d="M28 18 L16 2 L4 17 Z"/>' +
-      '<ellipse cx="16" cy="3.2" rx="3.6" ry="3.2" fill="#f5f5f7"/>' +
-      '<rect x="2" y="16.2" width="28" height="6.5" rx="3.2" fill="#f5f5f7"/>' +
+      '<svg class="santa-hat" viewBox="0 0 48 34" aria-hidden="true">' +
+      '<path fill="#c62828" d="M36 24 L22 3 L8 23 Z"/>' +
+      '<ellipse cx="22" cy="4.2" rx="4.2" ry="3.8" fill="#f5f5f7"/>' +
+      '<rect x="4" y="22" width="38" height="8" rx="4" fill="#f5f5f7"/>' +
       '</svg>';
     // Perch on the top-left corner of every logo (header + loading).
     document.querySelectorAll('.logo').forEach(logo => {
@@ -429,7 +429,7 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
       const colors = ['#e05555', '#3dba6a', '#f0c040', '#5a9be8'];
       const n = 15;
       // Double swag: dips under the title, lifts near the clock.
-      const wireY = t => 0.4 + Math.sin(t * Math.PI) * 2.8 + Math.sin(t * Math.PI * 2) * 0.85;
+      const wireY = t => 0.25 + Math.sin(t * Math.PI) * 1.7 + Math.sin(t * Math.PI * 2) * 0.45;
       let bulbs = '', pts = [];
       for (let i = 0; i < n; i++) {
         const t = i / (n - 1);

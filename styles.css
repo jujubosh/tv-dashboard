@@ -431,18 +431,19 @@ body { text-shadow: 0 0 0.15em currentColor; }
 }
 
 /* ── Holiday accents (toggle CFG.holidayDecor; delete this block after) ── */
-body.holiday .header { overflow: visible; }
+/* Extra headroom so the hat can sit on the logo roof without clipping. */
+body.holiday .header { overflow: visible; height: 13vh; padding-top: 1.85rem; }
 .logo { position: relative; z-index: 3; }
-/* Perched on the top-left corner: brim on the box, cone tipped out left of the letters. */
+/* Brim rests on the top edge of the blue box — logo wearing the hat. */
 .santa-hat {
-  position: absolute; top: -0.75rem; left: -2.05rem; width: 2.25rem; height: 1.75rem;
+  position: absolute; top: -2.28rem; left: 0.35rem; width: 3.45rem; height: 2.42rem;
   pointer-events: none; z-index: 6; overflow: visible;
   filter: drop-shadow(0 1px 3px rgba(0,0,0,.55));
-  transform: rotate(-30deg);
-  transform-origin: 95% 90%;
+  transform: rotate(-10deg);
+  transform-origin: 40% 100%;
 }
 .logo.big .santa-hat {
-  top: -1.3rem; left: -3.3rem; width: 3.6rem; height: 2.8rem;
+  top: -3.2rem; left: 0.35rem; width: 5.4rem; height: 3.8rem;
 }
 
 /* Draped lights across the header top */
