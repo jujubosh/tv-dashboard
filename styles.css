@@ -429,3 +429,57 @@ body { text-shadow: 0 0 0.15em currentColor; }
   font-size: 1.5rem; background: rgba(0,0,0,.7); color: var(--yellow);
   padding: .4rem 1.2rem; border-radius: 6px; pointer-events: none;
 }
+
+/* ── Holiday accents (toggle CFG.holidayDecor; delete this block after) ── */
+/* Extra headroom so the hat can sit on the logo roof without clipping. */
+body.holiday .header { overflow: visible; height: 13vh; padding-top: 1.85rem; }
+.logo { position: relative; z-index: 3; }
+/* Brim rests on the top edge of the blue box — logo wearing the hat. */
+.santa-hat {
+  position: absolute; top: -2.28rem; left: 0.35rem; width: 3.45rem; height: 2.42rem;
+  pointer-events: none; z-index: 6; overflow: visible;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.55));
+  transform: rotate(-10deg);
+  transform-origin: 40% 100%;
+}
+.logo.big .santa-hat {
+  top: -3.2rem; left: 0.35rem; width: 5.4rem; height: 3.8rem;
+}
+
+/* Draped lights across the header top */
+.xmas-lights {
+  position: absolute; left: 0; right: 0; top: 0; height: 3.4rem;
+  z-index: 5; pointer-events: none; overflow: visible;
+}
+.xmas-bulb circle {
+  filter: drop-shadow(0 0 0.35rem rgba(255, 220, 140, .35));
+  animation: xmasTwinkle 2.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: .7; }
+  50% { opacity: 1; }
+}
+
+/* A few quiet snowflakes — cable-weather purple, not a snowstorm */
+body.holiday .header-bg::after {
+  background:
+    radial-gradient(circle at 12% 28%, rgba(255,255,255,.6) 0 0.14rem, transparent 0.18rem),
+    radial-gradient(circle at 38% 18%, rgba(255,255,255,.4) 0 0.1rem, transparent 0.14rem),
+    radial-gradient(circle at 72% 32%, rgba(255,255,255,.45) 0 0.12rem, transparent 0.16rem),
+    radial-gradient(circle at 88% 22%, rgba(255,255,255,.35) 0 0.09rem, transparent 0.12rem),
+    linear-gradient(155deg, transparent 0 25%,
+      rgba(240,184,122,.4) 25%, rgba(240,184,122,.15) 30%, transparent 30%);
+}
+body.holiday .bottom-stripe {
+  background: linear-gradient(90deg,
+    var(--orange-hot),
+    #8a2a2a 28%,
+    var(--orange-warm) 48%,
+    #2a6a3a 68%,
+    var(--orange-peach) 85%,
+    var(--orange-warm));
+}
+body.holiday .dot.active {
+  box-shadow: 0 0 0 0.12rem rgba(200, 60, 60, .55);
+}

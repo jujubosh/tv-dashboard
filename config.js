@@ -13,6 +13,10 @@ window.DASH_CONFIG = {
   // Text in the blue logo box, top-left. "\n" = new line.
   logoText: 'THE\nWEATHER\nSTATION',
 
+  // Tiny holiday accents (Santa hat, header lights, snowflakes).
+  // Set false (or delete) after the holidays to remove them.
+  holidayDecor: true,
+
   // Slides, in order, with how long each stays up (seconds).
   // Remove a line to drop a slide; data-driven slides (calendar,
   // photos, alerts) hide themselves until their data arrives.
