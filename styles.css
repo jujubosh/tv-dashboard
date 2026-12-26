@@ -431,22 +431,23 @@ body { text-shadow: 0 0 0.15em currentColor; }
 }
 
 /* ── Holiday accents (toggle CFG.holidayDecor; delete this block after) ── */
+body.holiday .header { overflow: visible; }
 .logo { position: relative; }
 .santa-hat {
-  position: absolute; top: -0.7rem; right: -0.45rem; width: 1.7rem; height: 1.45rem;
+  position: absolute; top: -0.62rem; right: -0.85rem; width: 3.6rem; height: 3.1rem;
   pointer-events: none; z-index: 2; overflow: visible;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,.5));
-  transform: rotate(18deg);
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.55));
+  transform: rotate(16deg);
 }
-.logo.big .santa-hat { top: -1.05rem; right: -0.7rem; width: 2.6rem; height: 2.2rem; }
+.logo.big .santa-hat { top: -1.4rem; right: -1.2rem; width: 5.4rem; height: 4.6rem; }
 
 /* A few quiet snowflakes — cable-weather purple, not a snowstorm */
 body.holiday .header-bg::after {
   background:
-    radial-gradient(circle at 12% 28%, rgba(255,255,255,.55) 0 0.09rem, transparent 0.12rem),
-    radial-gradient(circle at 38% 18%, rgba(255,255,255,.35) 0 0.06rem, transparent 0.09rem),
-    radial-gradient(circle at 72% 32%, rgba(255,255,255,.4) 0 0.07rem, transparent 0.1rem),
-    radial-gradient(circle at 88% 22%, rgba(255,255,255,.3) 0 0.05rem, transparent 0.08rem),
+    radial-gradient(circle at 12% 28%, rgba(255,255,255,.6) 0 0.14rem, transparent 0.18rem),
+    radial-gradient(circle at 38% 18%, rgba(255,255,255,.4) 0 0.1rem, transparent 0.14rem),
+    radial-gradient(circle at 72% 32%, rgba(255,255,255,.45) 0 0.12rem, transparent 0.16rem),
+    radial-gradient(circle at 88% 22%, rgba(255,255,255,.35) 0 0.09rem, transparent 0.12rem),
     linear-gradient(155deg, transparent 0 25%,
       rgba(240,184,122,.4) 25%, rgba(240,184,122,.15) 30%, transparent 30%);
 }
