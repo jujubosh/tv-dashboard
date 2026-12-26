@@ -446,9 +446,9 @@ body.holiday .header { overflow: visible; height: 13vh; padding-top: 1.85rem; }
   top: -3.2rem; left: 0.35rem; width: 5.4rem; height: 3.8rem;
 }
 
-/* Draped lights across the full header (edge to edge) */
+/* Repeated hanging light sections across the header */
 .xmas-lights {
-  position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 3.4rem;
+  position: absolute; top: 0; height: 3.4rem;
   z-index: 5; pointer-events: none; overflow: visible;
 }
 .xmas-bulb circle {

@@ -423,35 +423,42 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
     document.querySelectorAll('.logo').forEach(logo => {
       if (!logo.querySelector('.santa-hat')) logo.insertAdjacentHTML('beforeend', hatSvg);
     });
-    // Draped C9-style lights across the full header width.
+    // Repeat a few draped hanging sections across the header (not one stretched string).
     const header = document.querySelector('.header');
     if (header && !header.querySelector('.xmas-lights')) {
       const colors = ['#e05555', '#3dba6a', '#f0c040', '#5a9be8'];
-      const n = 23;
-      // Edge-to-edge double swag.
+      const sections = 3;
+      const n = 9; // dense within each section — same drape look as before
       const wireY = t => 0.25 + Math.sin(t * Math.PI) * 1.7 + Math.sin(t * Math.PI * 2) * 0.45;
-      // A few bulbs blink occasionally; staggered so they don't flash together.
-      const blinkers = new Set([2, 5, 9, 13, 17, 20]);
-      let bulbs = '', pts = [];
-      for (let i = 0; i < n; i++) {
-        const t = i / (n - 1);
-        const x = 0.4 + t * 99.2;
-        const y = wireY(t);
-        pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
-        const c = colors[i % colors.length];
-        const blink = blinkers.has(i)
-          ? ` blink" style="--d:${(0.4 + i * 0.73).toFixed(2)}s;--p:${(3.6 + (i % 5) * 0.55).toFixed(2)}s"`
-          : '"';
-        bulbs += `<g class="xmas-bulb${blink}>` +
-          `<circle cx="${x.toFixed(2)}" cy="${(y + 1.25).toFixed(2)}" r="1.15" fill="${c}"/>` +
-          `<rect x="${(x - 0.45).toFixed(2)}" y="${(y + 0.15).toFixed(2)}" width="0.9" height="0.55" rx="0.15" fill="#3a3a48"/>` +
-          `</g>`;
+      let html = '';
+      let bulbId = 0;
+      for (let s = 0; s < sections; s++) {
+        let bulbs = '', pts = [];
+        for (let i = 0; i < n; i++) {
+          const t = i / (n - 1);
+          const x = 2 + t * 96;
+          const y = wireY(t);
+          pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
+          const c = colors[(i + s) % colors.length];
+          // Occasional blinks on a few bulbs across the sections.
+          const blink = (i === 2 || i === 6)
+            ? ` blink" style="--d:${(0.5 + bulbId * 0.7).toFixed(2)}s;--p:${(3.8 + (bulbId % 4) * 0.5).toFixed(2)}s"`
+            : '"';
+          bulbs += `<g class="xmas-bulb${blink}>` +
+            `<circle cx="${x.toFixed(2)}" cy="${(y + 1.25).toFixed(2)}" r="1.15" fill="${c}"/>` +
+            `<rect x="${(x - 0.45).toFixed(2)}" y="${(y + 0.15).toFixed(2)}" width="0.9" height="0.55" rx="0.15" fill="#3a3a48"/>` +
+            `</g>`;
+          bulbId++;
+        }
+        const left = (s * (100 / sections)).toFixed(3);
+        const width = (100 / sections).toFixed(3);
+        html += `<svg class="xmas-lights" data-sec="${s}" style="left:${left}%;width:${width}%" ` +
+          `viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">` +
+          `<polyline class="xmas-wire" points="${pts.join(' ')}" fill="none" stroke="#2a2a3a" stroke-width="0.32" stroke-linecap="round" stroke-linejoin="round"/>` +
+          bulbs +
+          `</svg>`;
       }
-      header.insertAdjacentHTML('afterbegin',
-        `<svg class="xmas-lights" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">` +
-        `<polyline class="xmas-wire" points="${pts.join(' ')}" fill="none" stroke="#2a2a3a" stroke-width="0.32" stroke-linecap="round" stroke-linejoin="round"/>` +
-        bulbs +
-        `</svg>`);
+      header.insertAdjacentHTML('afterbegin', html);
     }
   }
   const ok = await D.start({ radar: { W: 1824, H: 860, zoom: 8, basemap: 'terrain', tint: 'rgba(20,12,50,0.28)' } });
