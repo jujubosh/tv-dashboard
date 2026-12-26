@@ -1,0 +1,69 @@
+// ════════════════════════════════════════════════════════════════════
+//  Dashboard settings. Nothing secret goes here: this file is public.
+//  Keys, calendar links and album links live in GitHub secrets / .env
+//  and reach the page inside the encrypted data/bundle.json.
+// ════════════════════════════════════════════════════════════════════
+window.DASH_CONFIG = {
+  // Used until the weather station reports its own coordinates
+  // (Ambient sends them with the device info), and for the forecast.
+  lat: 35.1113,
+  lon: -81.2265,
+  locationName: 'Clover, SC',
+
+  // Text in the blue logo box, top-left. "\n" = new line.
+  logoText: 'THE\nWEATHER\nSTATION',
+
+  // Tiny holiday accents (Santa hat, header lights, snowflakes).
+  // Set false (or delete) after the holidays to remove them.
+  holidayDecor: true,
+
+  // Slides, in order, with how long each stays up (seconds).
+  // Remove a line to drop a slide; data-driven slides (calendar,
+  // photos, alerts) hide themselves until their data arrives.
+  slides: [
+    { id: 'current',  secs: 12 },  // live station conditions
+    { id: 'station',  secs: 10 },  // rain totals, indoor, solar, gusts
+    { id: 'trends',   secs: 12 },  // 24-hour station graphs
+    { id: 'month',    secs: 25 },  // Google Calendar month view
+    { id: 'photos',   secs: 24 },  // photo album (several photos per visit)
+    { id: 'extended', secs: 10 },  // 5-day forecast cards
+    { id: 'local',    secs: 12 },  // NWS forecast text
+    { id: 'upcoming', secs: 15 },  // next 7 days, agenda style
+    { id: 'radar',    secs: 12 },  // animated radar
+    { id: 'photos',   secs: 24 },  // photos again: they're the fun part
+    { id: 'almanac',  secs: 8  },  // sun & moon
+    { id: 'alerts',   secs: 15 },  // NWS alerts (only when active)
+  ],
+  photoSecs: 8,                 // each photo inside a photos slide
+
+  // Night mode: dims to a quiet clock + temperature. Tap to wake.
+  night: { enabled: false, start: '22:00', end: '06:00', wakeMins: 2 },
+
+  // Touch: tap right third = next, left third = back, middle = pause.
+  pauseMins: 5,                 // a paused slide resumes after this
+
+  // If the station's last report is older than this, say so and fall
+  // back to Open-Meteo for current conditions.
+  stationStaleMins: 20,
+
+  // Wind compass: centred on the station's coordinates from Ambient. If the
+  // house isn't in the middle, set its exact lat/lon here (from Google Maps:
+  // right-click the roof > copy the numbers). zoom 18 ≈ 240 m across, 19 ≈ 120 m.
+  home: { lat: 35.11090, lon: -81.05274, zoom: 19 },
+
+  // Background music. Files live in music/. By default each screen starts on
+  // a random track and then plays through the others ('shuffle'); set track
+  // to 1, 2 or 3 to always use one. Any screen can override with ?music=2 or
+  // ?music=off. Browsers block sound until a first tap unless the kiosk
+  // allows autoplay (Fully Kiosk: Web Content Settings > Autoplay Audio).
+  music: {
+    enabled: true,
+    track: 'shuffle',
+    volume: 0.35,
+    tracks: [
+      { name: 'Weather Channel Jazz', file: 'track1.mp3' },
+      { name: 'Rainy Night Jazz-Hop', file: 'track2.mp3' },
+      { name: 'Miami 1987 Synthwave', file: 'track3.mp3' },
+    ],
+  },
+};

@@ -1,0 +1,9 @@
+{
+  "name": "The Weather Station",
+  "short_name": "Weather",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1a0a3e",
+  "theme_color": "#1a0a3e"
+}
