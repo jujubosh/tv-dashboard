@@ -410,6 +410,19 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
 
 (async function init() {
   document.querySelectorAll('[data-logo]').forEach(el => (el.textContent = CFG.logoText));
+  // Holiday accents: logo Santa hat + a few snowflakes. Toggle via CFG.holidayDecor.
+  if (CFG.holidayDecor) {
+    document.body.classList.add('holiday');
+    const hatSvg =
+      '<svg class="santa-hat" viewBox="0 0 28 24" aria-hidden="true">' +
+      '<path fill="#c62828" d="M4 16 L10 2 L22 14 Z"/>' +
+      '<ellipse cx="10" cy="3.2" rx="3.2" ry="3" fill="#f5f5f7"/>' +
+      '<rect x="2" y="14.5" width="22" height="5.5" rx="2.5" fill="#f5f5f7"/>' +
+      '</svg>';
+    document.querySelectorAll('.logo').forEach(logo => {
+      if (!logo.querySelector('.santa-hat')) logo.insertAdjacentHTML('beforeend', hatSvg);
+    });
+  }
   const ok = await D.start({ radar: { W: 1824, H: 860, zoom: 8, basemap: 'terrain', tint: 'rgba(20,12,50,0.28)' } });
   $('loadingScreen').classList.add('hidden');
   if (!ok) return;
