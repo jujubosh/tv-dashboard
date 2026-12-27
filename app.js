@@ -482,7 +482,8 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
       '<path d="M4 14Q2 7 8 8Q10 20 20 20H35Q41 20 42 13Q48 14 45 23Q43 33 33 33H14Q5 31 4 14Z" fill="#b71c1c" stroke="#f0c040" stroke-width="1.2"/></g>' +
       deer(74, 17) + deer(118, 13) + deer(162, 9, true) + '</svg></div>');
   }
-  const ok = await D.start({ radar: { W: 1824, H: 860, zoom: 8, basemap: 'terrain', tint: 'rgba(20,12,50,0.28)' } });
+  // pinAt < 0.5 keeps Clover higher; zoom 7 (was 8) so northern GA / AL fit below.
+  const ok = await D.start({ radar: { W: 1824, H: 860, zoom: 7, basemap: 'terrain', tint: 'rgba(20,12,50,0.28)', pinAt: 0.22 } });
   $('loadingScreen').classList.add('hidden');
   if (!ok) return;
   $('app').classList.add('ready');
