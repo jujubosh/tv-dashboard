@@ -198,6 +198,9 @@ function renderMonth() {
   const cals = S.bundle.calendars || [];
   $('calLegend').innerHTML = cals.length > 1 ? cals.map(c => `<span style="--c:${esc(c.color)}">${esc(c.name)}</span>`).join('') : '';
   $('monthDow').innerHTML = DAYS.map(d => `<div>${d}</div>`).join('');
+  // Equal fr tracks: both focus weeks (this + next) get the same large share.
+  $('monthWeeks').style.gridTemplateRows = M.weeks.map(wk =>
+    wk.focus ? '2.6fr' : wk.past ? '0.35fr' : '0.55fr').join(' ');
   $('monthWeeks').innerHTML = M.weeks.map(wk => {
     let h = '';
     wk.days.forEach((d, i) => {
