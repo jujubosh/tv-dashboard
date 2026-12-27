@@ -65,16 +65,59 @@
       }).join('') + '</div>'];
     },
   };
+  // One firework centred on x,y: streaks with a dot at each tip.
+  kit.burst = function (x, y, r, a, b, rays = 14, hole = .25) {
+    let s = '';
+    for (let i = 0; i < rays; i++) {
+      const t = i / rays * Math.PI * 2, long = i % 2 ? .72 : 1, c = i % 2 ? b : a;
+      const px = q => (x + Math.cos(t) * r * q).toFixed(1), py = q => (y + Math.sin(t) * r * q).toFixed(1);
+      s += `<path d="M${px(hole)} ${py(hole)}L${px(long * .86)} ${py(long * .86)}" stroke="${INK}" stroke-width="${(r * .085).toFixed(1)}"/>` +
+        `<path d="M${px(hole)} ${py(hole)}L${px(long * .86)} ${py(long * .86)}" stroke="${c}" stroke-width="${(r * .05).toFixed(1)}"/>` +
+        `<circle cx="${px(long)}" cy="${py(long)}" r="${(r * .06).toFixed(1)}" fill="${c}" stroke="${INK}" stroke-width="${(r * .018).toFixed(2)}"/>`;
+    }
+    return s;
+  };
+  // A sky of them, going off in turn. pairs: five [color, color].
+  kit.fireworks = (pairs, cls = '') => `<div class="fireworks ${cls}" aria-hidden="true">` +
+    [[8, 10, 15, 0], [40, 5, 19, 1.6], [72, 12, 16, 3], [24, 36, 13, 4.2], [60, 42, 14, 5]].map(([l, t, w, d], i) =>
+      `<svg viewBox="0 0 200 200" stroke-linecap="round" style="left:${l}%;top:${t}%;width:${w}rem;animation-delay:${d}s">${kit.burst(100, 100, 90, ...pairs[i], 18)}</svg>`).join('') + '</div>';
 
-  // from/to are 'MM-DD' (every year; may run past New Year) or 'YYYY-MM-DD' (once). Both days included.
+  /* A date rule, as 'YYYY-MM-DD' in the given year:
+       '02-14'        the same day every year
+       '2026-12-27'   that day only
+       'easter-10'    ten days before Easter
+       '11/thu/4+1'   the day after the 4th Thursday of November ('05/mon/-1' = last Monday) */
+  const pad = n => String(n).padStart(2, '0');
+  function day(rule, year) {
+    if (/^\d{4}-/.test(rule)) return rule;
+    if (/^\d\d-\d\d$/.test(rule)) return `${year}-${rule}`;
+    const r = /^(?:(easter)|(\d\d)\/(\w{3})\/(-1|\d))([+-]\d+)?$/.exec(rule);
+    if (!r) { console.error('Bad season date:', rule); return ''; }
+    let d;
+    if (r[1]) {   // Gregorian Easter
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100, h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+      const l = (32 + 2 * (b % 4) + 2 * (c >> 2) - h - c % 4) % 7, k = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+      d = new Date(Date.UTC(year, Math.floor(k / 31) - 1, k % 31 + 1));
+    } else {
+      const wd = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(r[3]), last = r[4] === '-1';
+      d = new Date(Date.UTC(year, r[2] - (last ? 0 : 1), last ? 0 : 1));
+      d.setUTCDate(d.getUTCDate() + (last ? -((d.getUTCDay() - wd + 7) % 7) : (wd - d.getUTCDay() + 7) % 7 + 7 * (r[4] - 1)));
+    }
+    d.setUTCDate(d.getUTCDate() + Number(r[5] || 0));
+    return d.toISOString().slice(0, 10);
+  }
+  // First match wins, so holidays are listed above the longer seasons. An entry
+  // has from/to (both days included; may run past New Year) or days: the name of
+  // a config list whose entries have a date.
   function pick(d) {
     if (forced) return defs[forced] ? forced : null;
-    const p = n => String(n).padStart(2, '0'), md = `${p(d.getMonth() + 1)}-${p(d.getDate())}`, ymd = `${d.getFullYear()}-${md}`;
-    const hit = (CFG.seasons || []).find(s => {
-      const k = s.from.length > 5 ? ymd : md;
-      return s.from <= s.to ? k >= s.from && k <= s.to : k >= s.from || k <= s.to;
-    });
-    return hit && defs[hit.id] ? hit.id : null;
+    const y = d.getFullYear(), k = `${y}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    return (CFG.seasons || []).find(s => {
+      if (!defs[s.id]) return false;
+      if (s.days) return (CFG[s.days] || []).some(x => x.date === k);
+      const from = day(s.from, y), to = day(s.to, y);
+      return from <= to ? k >= from && k <= to : k >= from || k <= to;
+    })?.id || null;
   }
   function mount(next) {
     undo.forEach(fn => fn());
@@ -107,7 +150,7 @@
 
   window.Seasons = {
     define: (name, make) => (defs[name] = make),
-    pick,
+    pick, kit, day,
     get id() { return id; },
     // Call every second. True when the skin just changed and the page should re-render.
     update(now) {

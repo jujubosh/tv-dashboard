@@ -1,29 +1,28 @@
-# Seasonal skins: 2027 plan
+# Seasonal skins
 
-Dates include both ends. Holidays sit on top of the longer seasons, so when two
-overlap the holiday wins (list it first in `config.js`).
+All built. Dates live in `config.js` (`seasons` and `games`); this is the 2027
+calendar they produce. Both ends included. Where two overlap, the first one in
+`config.js` wins, so a birthday or game day sits on top of the season.
 
-| Skin | On | Off after | Palette | Main ideas | Status |
-|---|---|---|---|---|---|
-| New Year | Dec 30 | Jan 1 | gold, navy, berry, teal | countdown, bunting, champagne, radar fireworks | built |
-| Plain | Jan 2 | Feb 4 | ink | normal look | built |
-| Valentine's | Feb 5 | Feb 14 | red, blush, rose | heart garland, wreath of roses, hanging love letters, bouquet, Cupid over the radar | next |
-| Plain | Feb 15 | Mar 9 | ink | normal look | built |
-| St. Patrick's | Mar 10 | Mar 17 | greens, gold | shamrock garland, horseshoe ring, hanging coins, pot of gold, rainbow over the radar | planned |
-| Easter | Mar 18 | Mar 28 * | pastels | egg garland, nest ring, painted eggs, basket and bunny, bunny hopping the radar | planned |
-| Spring | Mar 29 | May 31 | leaf green, lilac, yellow | flower garland, blossom ring, seed packets, watering can, butterflies | planned |
-| Mother's Day | May 7 | May 9 * | peony, sage | spring skin with a bouquet and greeting | planned |
-| Memorial Day | May 28 | May 31 * | red, white, blue | quiet flag bunting, poppies, no confetti | planned |
-| Summer | Jun 1 | Aug 31 | aqua, coral, sun yellow | sun ring, beach pennants, ice pops, cooler and umbrella, banner plane over the radar | planned |
-| Father's Day | Jun 18 | Jun 20 * | navy, tan | summer skin with ties, a grill and a greeting | planned |
-| July 4th | Jun 28 | Jul 5 | red, white, blue | star bunting, rockets, picnic, radar fireworks | planned |
-| Plain | Sep 1 | Sep 21 | ink | normal look | built |
-| Fall | Sep 22 | Nov 12 | rust, mustard, plum | leaf garland, leaf wreath, acorns, pumpkins and hay, geese over the radar | planned |
-| Halloween | Oct 15 | Oct 31 | orange, purple, slime green | bats and candy garland, cobweb ring, hanging ghosts, jack-o'-lanterns, witch over the radar | planned |
-| Thanksgiving | Nov 13 | Nov 25 * | cranberry, gold, brown | corn and leaf garland, harvest wreath, pies, cornucopia, turkey crossing the radar | planned |
-| Christmas | Nov 26 * | Dec 29 | red, green, gold | wreath, ornaments, tree, Santa over the radar | built (currently from Dec 1) |
-| New Year | Dec 30 | Jan 1 | gold, navy, berry, teal | rolls over to 2028 by itself | built |
+| Skin | 2027 dates | Rule |
+|---|---|---|
+| Birthdays | Jan 5, Feb 19, Jul 20 | same days every year |
+| Auburn game days | 12 Saturdays, Aug 28 to Nov 27 | `games` list: refresh each year, and add kickoff times and the bowl |
+| New Year | Dec 27 to Jan 3 | same days every year |
+| Valentine's | Feb 5 to 14 | same days every year |
+| St. Patrick's | Mar 10 to 17 | same days every year |
+| Easter | Mar 18 to 28 | ten days up to Easter |
+| Spring | Mar 29 to May 31 | from Mar 20, after Easter's run |
+| Mother's Day | May 7 to 9 | the weekend of the 2nd Sunday in May |
+| Memorial Day | May 28 to 31 | the weekend of the last Monday in May |
+| Summer | Jun 1 to Aug 31 | same days every year |
+| Father's Day | Jun 18 to 20 | the weekend of the 3rd Sunday in June |
+| July 4th | Jun 28 to Jul 5 | same days every year |
+| Fall | Sep 22 to Nov 12 | same start every year, until Thanksgiving's run |
+| Halloween | Oct 15 to 31 | same days every year |
+| Veterans Day | Nov 10 to 11 | same days every year |
+| Thanksgiving | Nov 13 to 25 | twelve days up to Thanksgiving |
+| Christmas | Nov 26 to Dec 26 | from the day after Thanksgiving |
+| Normal look | everything else | |
 
-\* Moves every year. `config.js` only takes fixed dates today; the engine needs
-rules such as "Easter minus 10 days" or "4th Thursday of November" so these
-don't have to be edited each January. Do this along with Valentine's.
+New skins are for the main page. `v1/` keeps Christmas and New Year.

@@ -33,13 +33,14 @@ after 5 minutes). Between 10 PM and 6 AM it dims to a quiet clock; tap to wake.
 
 ## Seasonal skins
 
-The main and archived `v1/` dashboards dress up by date and go back to their normal
-look in between. Dates are the `seasons` list in `config.js`; the drawings are in
+The main dashboard dresses up by date and goes back to its normal look in
+between (`v1/` does so for Christmas and New Year only). Dates are the `seasons` list in `config.js`; the drawings are in
 `seasons/`. Preview any skin with `?season=newyear`, or `?season=off` for none.
 
-To add one: copy `seasons/newyear.js` (it suits both pages), change the drawings,
-add its `<script>` to `index.html` and `v1/index.html`, and add its dates to
-`config.js`. What's coming next is in `seasons/PLAN.md`.
+To add one: copy `seasons/valentines.js`, change the drawings (small ones to reuse
+are in `seasons/motifs.js`), add its `<script>` to `index.html` and its dates to
+`config.js`. The year's calendar is in `seasons/PLAN.md`. Auburn game days come
+from the `games` list in `config.js`, which needs the new schedule each year.
 
 ## Run it locally
 

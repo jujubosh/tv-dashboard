@@ -1,6 +1,6 @@
 'use strict';
 /* New Year for both dashboards: gold, blue, berry and teal. */
-Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling }) => {
+Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling, burst, fireworks }) => {
   const { LINE, FACE, dark } = look, CREAM = '#fff6dc';
   const [GOLD, NAVY, PINK, TEAL] = dark ? ['#ffcf3f', '#4a74e8', '#f0508e', '#2fc4bb'] : ['#e2a922', '#27408b', '#c4316b', '#1f8f8a'];
   const colors = [GOLD, NAVY, PINK, TEAL], rnd = rng(11);
@@ -10,18 +10,6 @@ Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling }) => {
   const justAfter = d => d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() < 30;
   const year = String(yearFor(new Date()));
 
-  // One firework centred on x,y: streaks with a dot at each tip.
-  function burst(x, y, r, a, b, rays = 14, hole = .25) {
-    let s = '';
-    for (let i = 0; i < rays; i++) {
-      const t = i / rays * Math.PI * 2, long = i % 2 ? .72 : 1, c = i % 2 ? b : a;
-      const px = q => (x + Math.cos(t) * r * q).toFixed(1), py = q => (y + Math.sin(t) * r * q).toFixed(1);
-      s += `<path d="M${px(hole)} ${py(hole)}L${px(long * .86)} ${py(long * .86)}" stroke="${INK}" stroke-width="${(r * .085).toFixed(1)}"/>` +
-        `<path d="M${px(hole)} ${py(hole)}L${px(long * .86)} ${py(long * .86)}" stroke="${c}" stroke-width="${(r * .05).toFixed(1)}"/>` +
-        `<circle cx="${px(long)}" cy="${py(long)}" r="${(r * .06).toFixed(1)}" fill="${c}" stroke="${INK}" stroke-width="${(r * .018).toFixed(2)}"/>`;
-    }
-    return s;
-  }
   const hat = '<g transform="rotate(-8 32 28)">' +
     `<path d="M32 8L50 44Q32 51 14 44Z" fill="${NAVY}" stroke="${INK}" stroke-width="1.8"/>` +
     `<path d="M27 18Q33 21 37.5 18.500M22.5 27Q33 32 42 27.500M18 36Q33 42 46.5 36.5" fill="none" stroke="${GOLD}" stroke-width="2.6"/>` +
@@ -79,9 +67,7 @@ Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling }) => {
   const confetti = falling(i => i % 3 ? `<rect x="-14" y="-7" width="28" height="14" rx="2" fill="${pale[i % 4]}"/>`
     : `<path d="M-18 0Q-12-12-6 0T6 0T18 0" fill="none" stroke="${pale[i % 4]}" stroke-width="6" stroke-linecap="round"/>`, { count: 18, min: .7, max: 1.5 });
 
-  const show = cls => `<div class="fireworks ${cls}" aria-hidden="true">` +
-    [[8, 10, 15, GOLD, PINK, 0], [40, 5, 19, PINK, NAVY, 1.6], [72, 12, 16, TEAL, GOLD, 3], [24, 36, 13, NAVY, TEAL, 4.2], [60, 42, 14, GOLD, TEAL, 5]].map(([l, t, w, a, b, d]) =>
-      `<svg viewBox="0 0 200 200" stroke-linecap="round" style="left:${l}%;top:${t}%;width:${w}rem;animation-delay:${d}s">${burst(100, 100, 90, a, b, 18)}</svg>`).join('') + '</div>';
+  const show = cls => fireworks([[GOLD, PINK], [PINK, NAVY], [TEAL, GOLD], [NAVY, TEAL], [GOLD, TEAL]], cls);
 
   // small marks for the calendar
   const mark = body => `<svg class="day-mark" viewBox="0 0 30 34" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;

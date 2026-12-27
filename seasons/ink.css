@@ -72,3 +72,9 @@
 .ny-year { font: 700 8rem/1.15 var(--display); color: var(--ny-year); -webkit-text-stroke: .1rem var(--ink); letter-spacing: .02em; }
 .ny-left { font: 700 2.1rem var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* A note beside the current conditions: what we are celebrating */
+.panel-note { position: absolute; right: 1.5rem; top: 50%; width: 27rem; transform: translateY(-50%); text-align: center; }
+.panel-note svg { width: 11rem; height: 11rem; }
+.pn-kicker { font: italic 1.7rem var(--display); color: var(--soft); margin-top: .6rem; }
+.pn-title { font: 700 3.3rem/1.15 var(--display); color: var(--accent); }
+.pn-note { font: 700 1.6rem/1.35 var(--display); margin-top: .5rem; }

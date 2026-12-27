@@ -13,16 +13,50 @@ window.DASH_CONFIG = {
   // Text in the blue logo box, top-left. "\n" = new line.
   logoText: 'THE\nWEATHER\nSTATION',
 
-  // Seasonal skins for the main and archived v1 dashboards, on and off by date.
-  // from/to are 'MM-DD' and both days are included; on any other day the pages
-  // wear their normal look. Remove a line to drop a skin. Preview one early
-  // by adding ?season=newyear to the address (?season=off for none).
-  // The drawings live in seasons/.
-  // For a one-time run use full dates ('2026-12-27'). The first match wins.
+  // Seasonal skins, on and off by date. The first match wins, so holidays are
+  // listed above the longer seasons; on any other day the page wears its normal
+  // look. Remove a line to drop a skin. Both from and to are included. Dates:
+  //   '02-14' every year · '2027-02-14' once · 'easter-10' · '11/thu/4+1' (day
+  //   after the 4th Thursday of November) · '05/mon/-1' (last Monday of May)
+  // Preview any of them with ?season=<id> (?season=off for none).
+  // The drawings live in seasons/. The v1 archive has christmas and newyear only.
   seasons: [
-    { id: 'newyear',   from: '2026-12-27', to: '2026-12-29' },  // early start, this year only
-    { id: 'christmas', from: '12-01', to: '12-29' },
-    { id: 'newyear',   from: '12-30', to: '01-01' },
+    { id: 'birthday',     from: '01-05', to: '01-05' },
+    { id: 'birthday',     from: '02-19', to: '02-19' },
+    { id: 'birthday',     from: '07-20', to: '07-20' },
+    { id: 'auburn',       days: 'games' },                   // the list below
+    { id: 'newyear',      from: '12-27', to: '01-03' },
+    { id: 'valentines',   from: '02-05', to: '02-14' },
+    { id: 'stpatricks',   from: '03-10', to: '03-17' },
+    { id: 'easter',       from: 'easter-10', to: 'easter' },
+    { id: 'mothersday',   from: '05/sun/2-2', to: '05/sun/2' },
+    { id: 'memorial',     from: '05/mon/-1-3', to: '05/mon/-1' },
+    { id: 'fathersday',   from: '06/sun/3-2', to: '06/sun/3' },
+    { id: 'july4',        from: '06-28', to: '07-05' },
+    { id: 'halloween',    from: '10-15', to: '10-31' },
+    { id: 'veterans',     from: '11-10', to: '11-11' },
+    { id: 'thanksgiving', from: '11/thu/4-12', to: '11/thu/4' },
+    { id: 'christmas',    from: '11/thu/4+1', to: '12-26' },
+    { id: 'spring',       from: '03-20', to: '05-31' },
+    { id: 'summer',       from: '06-01', to: '08-31' },
+    { id: 'fall',         from: '09-22', to: '11-30' },
+  ],
+
+  // Auburn football. Times are Eastern; leave time out until it's announced.
+  games: [
+    { date: '2026-12-30', vs: 'vs. Louisville', where: 'Gator Bowl, Jacksonville', time: '11:30 AM' },
+    { date: '2027-08-28', vs: 'vs. Middle Tennessee', where: 'Jordan-Hare Stadium' },
+    { date: '2027-09-04', vs: 'vs. Vanderbilt', where: 'Nissan Stadium, Nashville' },
+    { date: '2027-09-11', vs: 'vs. Georgia', where: 'Jordan-Hare Stadium' },
+    { date: '2027-09-18', vs: 'vs. Austin Peay', where: 'Jordan-Hare Stadium' },
+    { date: '2027-09-25', vs: 'at Notre Dame', where: 'South Bend' },
+    { date: '2027-10-09', vs: 'vs. Texas A&M', where: 'Jordan-Hare Stadium' },
+    { date: '2027-10-16', vs: 'at Texas', where: 'Austin' },
+    { date: '2027-10-23', vs: 'at Kentucky', where: 'Lexington' },
+    { date: '2027-11-06', vs: 'vs. Oklahoma', where: 'Jordan-Hare Stadium' },
+    { date: '2027-11-13', vs: 'vs. South Carolina', where: 'Jordan-Hare Stadium' },
+    { date: '2027-11-20', vs: 'at Missouri', where: 'Columbia' },
+    { date: '2027-11-27', vs: 'vs. Alabama', where: 'Iron Bowl, Jordan-Hare Stadium' },
   ],
 
   // Slides, in order, with how long each stays up (seconds).

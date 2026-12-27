@@ -42,3 +42,15 @@
 }
 /* …and behind the current conditions for the first half hour of the year */
 .season-newyear .current-layout { position: relative; z-index: 1; }
+
+/* Things that cross the radar. gait: hop, flap */
+.flyer { position: absolute; top: 12%; left: 0; width: 100%; pointer-events: none; transform: translateX(-40rem); }
+.flyer svg { display: block; overflow: visible; }
+.slide.active .flyer { animation: flyAcross 12s linear infinite; }
+.slide.active .flyer svg { animation: santaBob 2.4s ease-in-out infinite alternate; }
+.flyer.hop { top: 58%; }
+.slide.active .flyer.hop svg { animation: hop .7s cubic-bezier(.3, 0, .7, 1) infinite alternate; }
+.slide.active .flyer .flap { animation: flap .45s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes flyAcross { 0%, 4% { transform: translateX(-40rem); } 92%, 100% { transform: translateX(100%); } }
+@keyframes hop { from { transform: translateY(1rem); } to { transform: translateY(-3rem) rotate(-3deg); } }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
