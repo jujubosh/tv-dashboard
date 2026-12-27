@@ -1,0 +1,99 @@
+/* Christmas accents. Everything hangs off html.holiday, which holiday.js
+   adds only when CFG.holidayDecor is on. Artwork variables come from there. */
+.holiday { --red: #b3241b; }
+
+/* Lights along the top edge, with headroom so bulbs clear the type */
+.holiday .header { position: relative; height: 14.5vh; padding-top: 2.1rem; }
+.holiday .header-time { font-size: 2.15rem; }
+.holiday .header-date { font-size: 1.15rem; margin-top: .15rem; }
+.holiday .location-name { margin-top: .05rem; }
+.lights { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+.lights .bulb.blink { animation: bulbBlink 1s ease-in-out; }
+@keyframes bulbBlink { 50% { opacity: .3; } }
+
+/* Candy-cane stripe in place of the plain footer rule */
+.holiday .bottom-bar { border-top: 0; box-shadow: none; position: relative; padding-top: .5rem; }
+.holiday .bottom-bar::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: .6rem;
+  border-top: .1rem solid var(--ink); border-bottom: .1rem solid var(--ink);
+  background: repeating-linear-gradient(-55deg, #c8281e 0 .8rem, #fff .8rem 1.6rem);
+}
+.ticker-text.holiday-msg { color: #2f7d4a; font-weight: 700; }
+
+/* Holly on the masthead and calendar title */
+.holiday .mark { position: relative; }
+.holiday .mark::after {
+  content: ''; position: absolute; top: -1.45em; left: -1.75em; width: 2.8em; height: 2.2em;
+  background: var(--art-holly) center / contain no-repeat; transform: rotate(-24deg);
+}
+.holiday .month-title::after {
+  content: ''; display: inline-block; width: 2.5rem; height: 1.95rem; margin-left: .8rem; vertical-align: -.25rem;
+  background: var(--art-holly) center / contain no-repeat;
+}
+.day-mark { width: 1.1em; height: 1.25em; margin-left: .3rem; vertical-align: -.2em; }
+.wk.past .day-mark { width: 1.3em; height: 1.45em; }
+
+/* Current conditions: the weather icon sits inside a wreath */
+.holiday #curIcon {
+  height: 17.5rem; display: flex; align-items: center; justify-content: center;
+  background: var(--art-wreath) center / contain no-repeat;
+}
+.holiday #curIcon .wxi { width: 7.2rem; height: 7.2rem; display: block; }
+
+/* Station report: each box tied with a bow */
+.holiday .sbox { position: relative; }
+.holiday .sbox::before {
+  content: ''; position: absolute; top: -1.75rem; right: .8rem; width: 5.2rem; height: 3.4rem;
+  background: var(--art-bow) center / contain no-repeat;
+}
+
+/* Extended forecast: ornaments hung above the cards at uneven heights */
+.holiday .fcard { position: relative; }
+.holiday .fcard::before {
+  content: ''; position: absolute; left: 50%; bottom: calc(100% + var(--hang, 1rem)); width: 5rem; height: 21.67rem;
+  margin-left: -2.5rem; background: var(--orn) center / contain no-repeat;
+}
+.holiday .fcard:nth-child(1) { --orn: var(--art-orn-red); --hang: 1rem; }
+.holiday .fcard:nth-child(2) { --orn: var(--art-orn-gold); --hang: 2.6rem; }
+.holiday .fcard:nth-child(3) { --orn: var(--art-orn-green); --hang: .8rem; }
+.holiday .fcard:nth-child(4) { --orn: var(--art-orn-blue); --hang: 2.8rem; }
+.holiday .fcard:nth-child(5) { --orn: var(--art-orn-red); --hang: 1.2rem; }
+
+/* Local forecast: tree in the right margin */
+.holiday .forecast-paragraph { max-width: 73%; }
+.holiday .slide[data-slide="local"]::after {
+  content: ''; position: absolute; right: 1rem; bottom: 1.6rem; width: 21rem; height: 33rem;
+  background: var(--art-tree) center bottom / contain no-repeat;
+}
+
+/* Photos: holly in the top corners */
+.holiday .photo-wrap::before, .holiday .photo-wrap::after {
+  content: ''; position: absolute; top: .2rem; width: 7rem; height: 5.5rem; z-index: 2;
+  background: var(--art-holly) center / contain no-repeat;
+}
+.holiday .photo-wrap::before { left: 0; transform: rotate(-38deg); }
+.holiday .photo-wrap::after { right: 0; transform: rotate(38deg); }
+
+/* Santa: one pass per 12s radar slide */
+.santa { position: absolute; top: 12%; left: 0; width: 100%; pointer-events: none; transform: translateX(-26rem); }
+.santa svg { display: block; width: 24rem; overflow: visible; }
+.slide.active .santa { animation: santaFly 12s linear infinite; }
+.slide.active .santa svg { animation: santaBob 2.4s ease-in-out infinite alternate; }
+.slide.active .santa .leg-f { animation: gallop .35s ease-in-out infinite alternate; transform-origin: 22px 22px; }
+.slide.active .santa .leg-b { animation: gallop .35s ease-in-out infinite alternate-reverse; transform-origin: 9px 22px; }
+@keyframes santaFly { 0%, 6% { transform: translateX(-26rem); } 88%, 100% { transform: translateX(100%); } }
+@keyframes santaBob { from { transform: translateY(.9rem) rotate(-3deg); } to { transform: translateY(-.9rem) rotate(1deg); } }
+@keyframes gallop { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+
+/* Snow: transform-only, and pale enough to read over */
+.snow { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.snow svg {
+  position: absolute; top: 0; fill: none; stroke: #d3e0ec; stroke-width: 2.4; stroke-linecap: round;
+  animation: snowFall 40s linear infinite;
+}
+@keyframes snowFall {
+  from { transform: translate(0, -4rem) rotate(0); }
+  50% { transform: translate(2.5rem, 50vh) rotate(90deg); }
+  to { transform: translate(0, 104vh) rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) { .snow svg, .lights .bulb.blink { animation: none; } }

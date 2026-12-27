@@ -209,7 +209,7 @@ function renderMonth() {
       h += `<div class="${cls}" style="grid-column:${i + 1};grid-row:1/-1"></div>`;
       const fc = !d.isPast && d.fc ? `<span class="fc">${icon(d.fc.code)}<b>${num(d.fc.hi)}°</b></span>` : '';
       h += `<div class="wk-num${d.isToday ? ' today' : ''}${d.inMonth ? '' : ' other'}" style="grid-column:${i + 1};grid-row:1">` +
-           `<span class="n">${d.date.getDate()}</span>${fc}</div>`;
+           `<span class="n">${d.date.getDate()}${window.InkHoliday?.dayMark(d.date) || ''}</span>${fc}</div>`;
     });
     for (const b of wk.bars) {
       const c = D.calColor(b.ev);
@@ -374,6 +374,7 @@ function updateDots() {
 let tickerHtml = '';
 function buildTicker() {
   const items = D.tickerItems();
+  if (window.InkHoliday) items.push({ text: InkHoliday.greeting(), kind: 'holiday-msg' });
   const one = items.map(i => `<span class="ticker-text ${i.kind || ''}">${esc(i.text)}</span><span class="ticker-sep">◆</span>`).join('');
   const bar = $('bottomBar');
   bar.classList.toggle('alert-warning', S.alerts.some(a => a.sev === 'warning'));
