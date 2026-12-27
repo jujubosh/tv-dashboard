@@ -13,10 +13,15 @@ window.DASH_CONFIG = {
   // Text in the blue logo box, top-left. "\n" = new line.
   logoText: 'THE\nWEATHER\nSTATION',
 
-  // Tiny holiday accents (Santa hat, header lights, snowflakes,
-  // Santa crossing the radar).
-  // Set false (or delete) after the holidays to remove them.
-  holidayDecor: true,
+  // Seasonal skins for the main and archived v1 dashboards, on and off by date.
+  // from/to are 'MM-DD' and both days are included; on any other day the pages
+  // wear their normal look. Remove a line to drop a skin. Preview one early
+  // by adding ?season=newyear to the address (?season=off for none).
+  // The drawings live in seasons/.
+  seasons: [
+    { id: 'christmas', from: '12-01', to: '12-29' },
+    { id: 'newyear',   from: '12-30', to: '01-01' },
+  ],
 
   // Slides, in order, with how long each stays up (seconds).
   // Remove a line to drop a slide; data-driven slides (calendar,

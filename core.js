@@ -735,7 +735,11 @@ function rotator({ slides, el, available = () => true, onShow, onHide, exitMs = 
   function schedule() {
     clearTimeout(timer);
     if (paused || PIN) return;
-    timer = setTimeout(() => go(1), (seq[idx]?.secs || 10) * 1000);
+    timer = setTimeout(() => {
+      // A seasonal skin can hold one slide (the New Year countdown). Taps still move.
+      const hold = window.Seasons?.hold(new Date()), at = hold ? seq.findIndex(s => s.id === hold) : -1;
+      if (at >= 0 && available(hold)) { idx = at; if (active !== hold) show(hold); schedule(); } else go(1);
+    }, (seq[idx]?.secs || 10) * 1000);
   }
   function go(dir = 1) {
     if (!seq.length) return;
@@ -772,7 +776,7 @@ let wakeUntil = 0;
 const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 function isNight(d = new Date()) {
   const n = CFG.night;
-  if (!n?.enabled || PIN || Date.now() < wakeUntil) return false;
+  if (!n?.enabled || PIN || Date.now() < wakeUntil || window.Seasons?.keepLit(d)) return false;
   const t = d.getHours() * 60 + d.getMinutes(), a = hm(n.start), b = hm(n.end);
   return a > b ? (t >= a || t < b) : (t >= a && t < b);
 }
@@ -782,6 +786,7 @@ async function keepAwake() {
   try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.onrelease = () => (wakeLock = null); } } catch {}
 }
 async function maybeReload() {   // only when the site is reachable
+  if (window.Seasons?.hold(new Date())) return;   // not in the middle of a countdown
   try { const r = await fetch(location.pathname + '?ping=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); if (r.ok) location.reload(); } catch {}
 }
 
@@ -908,7 +913,7 @@ async function start(opts = {}) {
 if (!QS.has('noreload') && (['localhost', '127.0.0.1'].includes(location.hostname) || /^(192\.168|10\.|172\.)/.test(location.hostname))) {
   const SHARED = ['config.js', 'core.js', 'themes/icons.js'];
   const myDir = location.pathname.replace(/^\//, '').replace(/[^/]*$/, '');   // '' for the 90s page, 'themes/80s/' etc.
-  const mine = f => SHARED.includes(f) || (myDir ? f.startsWith(myDir) : !f.includes('/'));
+  const mine = f => SHARED.includes(f) || f.startsWith('seasons/') || (myDir ? f.startsWith(myDir) : !f.includes('/'));
   try {
     new EventSource('/__reload').onmessage = e => {
       const files = (e.data || '').split('|').filter(mine);

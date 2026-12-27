@@ -1,0 +1,44 @@
+/* Shared by both dashboards: moving parts of the seasonal skins. */
+.garland { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+.garland .blinker.blink { animation: bulbBlink 1s ease-in-out; }
+@keyframes bulbBlink { 50% { opacity: .3; } }
+
+.day-mark { width: 1.1em; height: 1.25em; margin-left: .3rem; vertical-align: -.2em; }
+.wk.past .day-mark { width: 1.3em; height: 1.45em; }
+
+/* Christmas on the ink page: Santa makes one pass per 12s radar slide */
+.santa { position: absolute; top: 12%; left: 0; width: 100%; pointer-events: none; transform: translateX(-26rem); }
+.santa svg { display: block; width: 24rem; overflow: visible; }
+.slide.active .santa { animation: santaFly 12s linear infinite; }
+.slide.active .santa svg { animation: santaBob 2.4s ease-in-out infinite alternate; }
+.slide.active .santa .leg-f { animation: gallop .35s ease-in-out infinite alternate; transform-origin: 22px 22px; }
+.slide.active .santa .leg-b { animation: gallop .35s ease-in-out infinite alternate-reverse; transform-origin: 9px 22px; }
+@keyframes santaFly { 0%, 6% { transform: translateX(-26rem); } 88%, 100% { transform: translateX(100%); } }
+@keyframes santaBob { from { transform: translateY(.9rem) rotate(-3deg); } to { transform: translateY(-.9rem) rotate(1deg); } }
+@keyframes gallop { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+
+/* Falling pieces sit behind the type: transform-only, keep the colors pale */
+.falling { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.falling svg {
+  position: absolute; top: 0;
+  animation: drift 40s linear infinite;
+}
+@keyframes drift {
+  from { transform: translate(0, -4rem) rotate(0); }
+  50% { transform: translate(2.5rem, 50vh) rotate(90deg); }
+  to { transform: translate(0, 104vh) rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) { .falling svg, .garland .blinker.blink { animation: none; } }
+
+/* New Year: fireworks over the radar */
+.fireworks { position: absolute; inset: 0; pointer-events: none; }
+.fireworks svg { position: absolute; opacity: 0; }
+.slide.active .fireworks svg { animation: burst 6s ease-out infinite; }
+@keyframes burst {
+  0% { transform: scale(.05); opacity: 0; }
+  4% { opacity: 1; }
+  22% { transform: scale(1); opacity: 1; }
+  38%, 100% { transform: scale(1.08) translateY(.6rem); opacity: 0; }
+}
+/* …and behind the current conditions for the first half hour of the year */
+.season-newyear .current-layout { position: relative; z-index: 1; }

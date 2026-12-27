@@ -1,8 +1,7 @@
 'use strict';
-/* Ink-and-paper dashboard. Same slides and data as the main page. */
+/* 90s "Local on the 8s" theme: the original dashboard, archived in v1/. Data comes from core.js. */
 const D = window.Dash, { S, CFG, $ } = D;
-const { num, esc, compass, clock12, shortTime, DAYS, MONTHS, MONTHS_FULL, WMO_LONG, WMO_CARD, safe } = D;
-const icon = (code, night) => wxIcon(D.wxKind(code, night));
+const { num, esc, compass, clock12, shortTime, DAYS, MONTHS, MONTHS_FULL, WMO_LONG, WMO_CARD, wxEmoji, safe } = D;
 
 // ══════════════════════════════════════════════════════════════════
 // Weather slides
@@ -21,7 +20,7 @@ const uvSpan = uv => `<span class="${uv >= 8 ? 'warn' : uv >= 6 ? 'caution' : ''
 function renderCurrent() {
   const c = D.current();
   if (c.temp == null) return;
-  $('curIcon').innerHTML = `<span class="wx-emoji">${icon(c.code, c.night)}</span>`;
+  $('curIcon').innerHTML = `<span class="wx-emoji">${wxEmoji(c.code, c.night)}</span>`;
   $('curTemp').textContent = `${num(c.temp)}°`;
   $('curDesc').textContent = WMO_LONG[c.code] || '';
   $('curFeels').textContent = `FEELS LIKE ${num(c.feels)}°F`;
@@ -82,7 +81,7 @@ function renderStation() {
         ${st.lightning_day != null ? row('LIGHTNING TODAY', num(st.lightning_day)) : ''}
         ${st.lightning_time ? row('LAST STRIKE', `${(() => { const t = new Date(st.lightning_time); return Date.now() - t < 864e5 ? clock12(t) : `${MONTHS[t.getMonth()]} ${t.getDate()}`; })()} · ${num(st.lightning_distance, 1)} MI`) : ''}
       </div></div>`;
-  D.windCompass($('windCv'), { accent: '#1c1814', font: "600 {s}px 'Libre Baskerville', serif" });
+  D.windCompass($('windCv'), { accent: '#ffdd44', font: "700 {s}px 'Share Tech Mono', monospace" });
 }
 
 function renderExtended() {
@@ -93,7 +92,7 @@ function renderExtended() {
     const day = new Date(d.time[i] + 'T12:00:00'), pop = d.precipitation_probability_max?.[i];
     html += `<div class="fcard">
       <div class="fcard-day">${DAYS[day.getDay()]}</div>
-      <div class="fcard-icon wx-emoji">${icon(d.weather_code[i], false)}</div>
+      <div class="fcard-icon wx-emoji">${wxEmoji(d.weather_code[i], false)}</div>
       <div class="fcard-cond">${WMO_CARD[d.weather_code[i]] || ''}</div>
       <div class="fcard-pop">${pop != null ? `💧 ${pop}%` : '&nbsp;'}</div>
       <div class="fcard-temps"><div>HI<b class="hi">${num(d.temperature_2m_max[i])}°</b></div><div>LO<b class="lo">${num(d.temperature_2m_min[i])}°</b></div></div>
@@ -143,9 +142,9 @@ function drawChart(canvas, series, { dp = 0, unit = '' } = {}) {
   if (hi === lo) hi = lo + step;
   const X = t => L + (t - t0) / (t1 - t0) * (w - L - Rt);
   const Y = v => T + (1 - (v - lo) / (hi - lo)) * (h - T - B);
-  const font = s => `${s * R}px 'Source Serif 4', Georgia, serif`;
+  const font = s => `${s * R}px 'Share Tech Mono', monospace`;
   ctx.font = font(1.15); ctx.textBaseline = 'middle';
-  ctx.strokeStyle = 'rgba(28,24,20,0.18)'; ctx.lineWidth = 1; ctx.fillStyle = '#4a4a4a';
+  ctx.strokeStyle = 'rgba(160,150,220,0.18)'; ctx.lineWidth = 1; ctx.fillStyle = 'rgba(232,232,232,0.6)';
   for (let v = lo; v <= hi + step / 2; v += step) {
     ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(w - Rt, Y(v)); ctx.stroke();
     ctx.textAlign = 'right'; ctx.fillText(v.toFixed(dp) + unit, L - R * 0.5, Y(v));
@@ -155,9 +154,9 @@ function drawChart(canvas, series, { dp = 0, unit = '' } = {}) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   for (let t = first.getTime(); t <= t1; t += 3 * 3600e3) {
     const d = new Date(t), x = X(t);
-    ctx.strokeStyle = d.getHours() === 0 ? 'rgba(140,42,34,0.45)' : 'rgba(28,24,20,0.16)';
+    ctx.strokeStyle = d.getHours() === 0 ? 'rgba(255,221,68,0.45)' : 'rgba(160,150,220,0.18)';
     ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, h - B); ctx.stroke();
-    ctx.fillStyle = d.getHours() === 0 ? '#8c2a22' : '#4a4a4a';
+    ctx.fillStyle = d.getHours() === 0 ? '#ffdd44' : 'rgba(232,232,232,0.6)';
     if (x > L + R * 1.5) ctx.fillText(d.getHours() === 0 ? DAYS[d.getDay()] : shortTime(d), x, h - B + R * 0.45);
   }
   for (const s of series) {
@@ -165,7 +164,7 @@ function drawChart(canvas, series, { dp = 0, unit = '' } = {}) {
     if (pts.length < 2) continue;
     ctx.save();
     ctx.strokeStyle = s.color; ctx.lineWidth = R * 0.22; ctx.lineJoin = 'round';
-    ctx.shadowBlur = 0;
+    ctx.shadowColor = s.color; ctx.shadowBlur = R * 0.6;
     if (s.dash) ctx.setLineDash([R * 0.5, R * 0.35]);
     ctx.beginPath();
     pts.forEach((p, i) => i ? ctx.lineTo(X(p.t), Y(p.v)) : ctx.moveTo(X(p.t), Y(p.v)));
@@ -183,8 +182,8 @@ function drawTrends() {
   if (h.length < 6) return;
   const pts = key => h.filter(r => r[key] != null).map(r => ({ t: r.dateutc, v: r[key] }));
   const dew = h.filter(r => r.tempf != null && r.humidity != null).map(r => ({ t: r.dateutc, v: r.dewPoint ?? D.dewPointF(r.tempf, r.humidity) }));
-  drawChart($('chartTemp'), [{ pts: dew, color: '#2c4a6e', dash: true }, { pts: pts('tempf'), color: '#1c1814' }], { unit: '°' });
-  drawChart($('chartBaro'), [{ pts: pts('baromrelin'), color: '#8c2a22' }], { dp: 2 });
+  drawChart($('chartTemp'), [{ pts: dew, color: '#66ddff', dash: true }, { pts: pts('tempf'), color: '#f0b87a' }], { unit: '°' });
+  drawChart($('chartBaro'), [{ pts: pts('baromrelin'), color: '#ffdd44' }], { dp: 2 });
   const tr = D.pressureTrend();
   $('baroTrendLbl').textContent = tr ? `${tr.arrow} ${tr.word} (${tr.diff >= 0 ? '+' : ''}${tr.diff.toFixed(2)} IN / 3 HR)` : '';
 }
@@ -207,9 +206,9 @@ function renderMonth() {
     wk.days.forEach((d, i) => {
       const cls = ['wk-cell', !d.inMonth && 'other', d.isToday && 'today', d.isPast && 'past', d.weekend && 'weekend'].filter(Boolean).join(' ');
       h += `<div class="${cls}" style="grid-column:${i + 1};grid-row:1/-1"></div>`;
-      const fc = !d.isPast && d.fc ? `<span class="fc">${icon(d.fc.code)}<b>${num(d.fc.hi)}°</b></span>` : '';
+      const fc = !d.isPast && d.fc ? `<span class="fc">${wxEmoji(d.fc.code)}<b>${num(d.fc.hi)}°</b></span>` : '';
       h += `<div class="wk-num${d.isToday ? ' today' : ''}${d.inMonth ? '' : ' other'}" style="grid-column:${i + 1};grid-row:1">` +
-           `<span class="n">${d.date.getDate()}${window.InkHoliday?.dayMark(d.date) || ''}</span>${fc}</div>`;
+           `<span class="n">${d.date.getDate()}${Seasons.dayMark(d.date)}</span>${fc}</div>`;
     });
     for (const b of wk.bars) {
       const c = D.calColor(b.ev);
@@ -236,7 +235,7 @@ function renderMonthSide() {
   const today = D.startOfDay(new Date());
   const block = (day, label) => {
     const evs = D.eventsOn(day), fc = D.forecastFor(day);
-    const wx = fc ? `<span class="side-wx">${icon(fc.code)} <span class="hi">${num(fc.hi)}°</span>/<span class="lo">${num(fc.lo)}°</span></span>` : '';
+    const wx = fc ? `<span class="side-wx">${wxEmoji(fc.code)} <span class="hi">${num(fc.hi)}°</span>/<span class="lo">${num(fc.lo)}°</span></span>` : '';
     const items = evs.map(ev => {
       const t = ev.d ? 'ALL DAY' : D.evTime(ev, day, false) || 'CONT.';
       return `<div class="side-ev" style="--c:${esc(D.calColor(ev))}"><div class="side-tm">${t}</div>` +
@@ -260,7 +259,7 @@ function renderUpcoming() {
   for (let i = 0; i < 7; i++) {
     const day = D.addDays(today, i), evs = D.eventsOn(day), fc = D.forecastFor(day);
     const label = i === 0 ? 'TODAY' : i === 1 ? 'TOMORROW' : `${DAYS[day.getDay()]} ${day.getMonth() + 1}/${day.getDate()}`;
-    const wx = fc ? `<span class="wx-emoji">${icon(fc.code)}</span> <span class="hi">${num(fc.hi)}°</span>` : '';
+    const wx = fc ? `<span class="wx-emoji">${wxEmoji(fc.code)}</span> <span class="hi">${num(fc.hi)}°</span>` : '';
     const items = evs.map(ev => {
       const t = D.evTime(ev, day, false);
       return `<span class="dotc" style="--c:${esc(D.calColor(ev))}">●</span> ${t ? `<span class="tm">${t}</span> ` : ''}${esc(ev.t)}`;
@@ -321,8 +320,8 @@ function startRadar() {
     $('radarImg').appendChild(c);
   }
   stopRadarAnim = D.playRadar(c, S.radar, (f, last) => {
-    $('radarTime').textContent = `Radar ${clock12(new Date(f.time))}`;
-    $('radarTime').style.color = last ? '#1c1814' : '#4a4a4a';
+    $('radarTime').textContent = `RADAR ${clock12(new Date(f.time))}`;
+    $('radarTime').style.color = last ? '#fff' : 'rgba(232,232,232,.55)';
   });
 }
 const stopRadar = () => { stopRadarAnim?.(); stopRadarAnim = null; };
@@ -374,7 +373,8 @@ function updateDots() {
 let tickerHtml = '';
 function buildTicker() {
   const items = D.tickerItems();
-  if (window.InkHoliday) items.push({ text: InkHoliday.greeting(), kind: 'holiday-msg' });
+  const greet = Seasons.greeting();
+  if (greet) items.push({ text: greet, kind: 'season-msg' });
   const one = items.map(i => `<span class="ticker-text ${i.kind || ''}">${esc(i.text)}</span><span class="ticker-sep">◆</span>`).join('');
   const bar = $('bottomBar');
   bar.classList.toggle('alert-warning', S.alerts.some(a => a.sev === 'warning'));
@@ -388,6 +388,8 @@ function buildTicker() {
 
 let nightOn = false;
 D.on('tick', now => {
+  // New day, new skin: redraw what the skin contributes to.
+  if (Seasons.update(now)) { safe(renderMonth); safe(drawTrends); buildTicker(); }
   $('clock').textContent = clock12(now, true);
   $('dateDisplay').textContent = `${DAYS[now.getDay()]} ${MONTHS[now.getMonth()]} ${now.getDate()}`;
   const night = D.isNight(now);
@@ -426,16 +428,17 @@ D.on('radar', () => { updateDots(); if (R.active === 'radar') startRadar(); });
 D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); updateDots(); });
 
 (async function init() {
-  document.querySelectorAll('[data-logo]').forEach(el => (el.textContent = 'The Weather Station'));
-  const ok = await D.start({ radar: { W: 1824, H: 800, zoom: 8, basemap: 'light', tint: 'rgba(255,255,255,0.35)', stateColor: 'rgba(28,24,20,0.9)', stateHalo: 'rgba(255,255,255,0.9)', pinColor: '#8c2a22', font: "bold 28px 'Libre Baskerville', serif" } });
+  document.querySelectorAll('[data-logo]').forEach(el => (el.textContent = CFG.logoText));
+  // pinAt < 0.5 keeps Clover higher; zoom 7 (was 8) so northern GA / AL fit below.
+  const ok = await D.start({ radar: { W: 1824, H: 860, zoom: 7, basemap: 'terrain', tint: 'rgba(20,12,50,0.28)', pinAt: 0.22 } });
   $('loadingScreen').classList.add('hidden');
   if (!ok) return;
   $('app').classList.add('ready');
   $('night').addEventListener('pointerup', () => D.wake());
   D.tapZones($('app'), {
-    next: () => { R.go(1); toast('Next'); },
-    prev: () => { R.go(-1); toast('Back'); },
-    toggle: () => { R.setPaused(!R.paused); $('pauseBadge').hidden = !R.paused; toast(R.paused ? 'Paused' : 'Resumed'); },
+    next: () => { R.go(1); toast('NEXT ▶'); },
+    prev: () => { R.go(-1); toast('◀ BACK'); },
+    toggle: () => { R.setPaused(!R.paused); $('pauseBadge').hidden = !R.paused; toast(R.paused ? '❚❚ PAUSED' : '▶ RESUMED'); },
   });
   window.addEventListener('resize', () => { safe(drawTrends); safe(renderMonth); });
   document.fonts?.ready.then(() => { safe(renderMonth); safe(drawTrends); tickerHtml = ''; buildTicker(); });

@@ -1,19 +1,8 @@
 'use strict';
-/* Christmas accents for the ink dashboard: ink-outlined drawings with spot
-   color. Switched by CFG.holidayDecor in config.js, same as the main page.
-   Artwork goes into CSS variables so it survives the slides re-rendering;
-   holiday.css decides where each piece sits. */
-(function () {
-  if (!window.DASH_CONFIG?.holidayDecor) return;
-  const INK = '#1c1814', RED = '#c8281e', GREEN = '#2f7d4a', DARK = '#1f5c36', GOLD = '#e2a922', BLUE = '#3d78b8';
-  const root = document.documentElement;
-  root.classList.add('holiday');
-
-  const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-  const art = (name, s) => root.style.setProperty(`--art-${name}`, `url("data:image/svg+xml,${encodeURIComponent(s)}")`);
-  // Same "random" numbers every load, so the drawings never change.
-  let seed = 7;
-  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+/* Christmas: ink-outlined drawings with spots of red, green, gold and blue. */
+Seasons.define('christmas', ({ INK, svg, rng, star, garland, falling }) => {
+  const RED = '#c8281e', GREEN = '#2f7d4a', DARK = '#1f5c36', GOLD = '#e2a922', BLUE = '#3d78b8';
+  const rnd = rng(7);
 
   // ── pieces ──
   const leaf = (x, y, rot, s, fill) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
@@ -50,13 +39,6 @@
     `<circle cx="30" cy="230" r="26" fill="${fill}" stroke="${INK}" stroke-width="1.8"/>${deco}` +
     `<rect x="23" y="199" width="14" height="8" rx="1.5" fill="${GOLD}" stroke="${INK}" stroke-width="1.4"/>` +
     '<path d="M13 221Q16 213 23 211" fill="none" stroke="#fff" stroke-width="2.4"/>');
-  const star = (cx, cy, r, fill) => {
-    const p = Array.from({ length: 10 }, (_, i) => {
-      const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .42 : r;
-      return `${(cx + Math.cos(a) * q).toFixed(1)},${(cy + Math.sin(a) * q).toFixed(1)}`;
-    });
-    return `<polygon points="${p.join(' ')}" fill="${fill}" stroke="${INK}" stroke-width="1.4"/>`;
-  };
 
   function tree() {
     let s = `<rect x="90" y="262" width="20" height="30" fill="#8a5a34" stroke="${INK}" stroke-width="2"/>`;
@@ -82,49 +64,17 @@
     return svg(200, 314, s + star(100, 26, 22, GOLD) + `<path d="M8 311H192" stroke="${INK}" stroke-width="2"/>`);
   }
 
-  art('holly', svg(64, 50, holly));
-  art('bow', svg(80, 52, bow));
-  art('wreath', wreath());
-  art('tree', tree());
-  art('orn-red', ornament(RED, `<path d="M5 224Q30 236 55 224M5 236Q30 248 55 236" fill="none" stroke="${GOLD}" stroke-width="3"/>`));
-  art('orn-green', ornament(GREEN, star(30, 232, 13, GOLD)));
-  art('orn-blue', ornament(BLUE, '<path d="M30 218V246M18 225L42 239M42 225L18 239" stroke="#fff" stroke-width="2.4"/>'));
-  art('orn-gold', ornament(GOLD, `<path d="M5 232L12 225L20 232L30 225L40 232L48 225L55 232" fill="none" stroke="${RED}" stroke-width="3"/>`));
+  const colors = [RED, GREEN, GOLD, BLUE];
+  const lights = garland((i, x, y, tilt) => `<g transform="translate(${x} ${y}) rotate(${tilt})">` +
+    `<path class="blinker" d="M-4 6Q-10 14 0 27Q10 14 4 6Z" fill="${colors[i % 4]}" stroke="${INK}" stroke-width="1.3"/>` +
+    `<rect x="-4" y="0" width="8" height="7" rx="1.5" fill="${INK}"/></g>`);
 
-  // ── string of lights along the top edge ──
-  (function lights() {
-    const W = 1920, SWAGS = 6, PER = 7, w = W / SWAGS, colors = [RED, GREEN, GOLD, BLUE];
-    let wire = 'M0 2', bulbs = '';
-    for (let s = 0; s < SWAGS; s++) {
-      wire += `Q${(s + .5) * w} 34 ${(s + 1) * w} 2`;
-      for (let i = 0; i < PER; i++) {
-        const t = (i + .5) / PER, x = (s + t) * w, y = 2 + 64 * t * (1 - t);
-        bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((.5 - t) * 24).toFixed(0)})">` +
-          `<path class="bulb" d="M-4 6Q-10 14 0 27Q10 14 4 6Z" fill="${colors[(s * PER + i) % 4]}" stroke="${INK}" stroke-width="1.3"/>` +
-          `<rect x="-4" y="0" width="8" height="7" rx="1.5" fill="${INK}"/></g>`;
-      }
-    }
-    document.querySelector('.header').insertAdjacentHTML('afterbegin',
-      `<svg class="lights" viewBox="0 0 ${W} 50" aria-hidden="true"><path d="${wire}" fill="none" stroke="${INK}" stroke-width="2"/>${bulbs}</svg>`);
-    const all = [...document.querySelectorAll('.lights .bulb')];
-    all.forEach(b => b.addEventListener('animationend', () => b.classList.remove('blink')));
-    setInterval(() => all[Math.floor(Math.random() * all.length)].classList.add('blink'), 450);
-  })();
-
-  // ── a few slow snowflakes, behind the type ──
-  (function snow() {
-    let arms = '';
-    for (let i = 0; i < 6; i++) arms += `<path transform="rotate(${i * 60})" d="M0 0V-20M0-12L-5-17M0-12L5-17M0-6L-4-10M0-6L4-10"/>`;
-    const flakes = Array.from({ length: 10 }, (_, i) => {
-      const size = 1.3 + rnd() * 1.7, dur = 26 + rnd() * 26;
-      return `<svg viewBox="-22 -22 44 44" style="left:${(i * 9.8 + rnd() * 5).toFixed(1)}%;width:${size.toFixed(2)}rem;` +
-        `animation-duration:${dur.toFixed(0)}s;animation-delay:-${(rnd() * dur).toFixed(0)}s">${arms}</svg>`;
-    }).join('');
-    document.querySelector('.paper').insertAdjacentHTML('afterend', `<div class="snow" aria-hidden="true">${flakes}</div>`);
-  })();
+  let arms = '';
+  for (let i = 0; i < 6; i++) arms += `<path transform="rotate(${i * 60})" d="M0 0V-20M0-12L-5-17M0-12L5-17M0-6L-4-10M0-6L4-10"/>`;
+  const snow = falling(() => `<g fill="none" stroke="#d3e0ec" stroke-width="2.4" stroke-linecap="round">${arms}</g>`);
 
   // ── Santa over the radar ──
-  (function santa() {
+  const santa = (() => {
     const deer = (x, y, lead) => `<g transform="translate(${x} ${y})"><g fill="none" stroke="${INK}" stroke-width="2">` +
       '<path class="leg-f" d="M23 22L30 28L35 26M21 23L26 31L31 31"/><path class="leg-b" d="M8 22L3 29L-2 28M10 23L6 31L1 32"/></g>' +
       `<path d="M30 6L27-2M28.6 2L24 0M32 5.5L34-2M32.8 2L37 0" fill="none" stroke="${INK}" stroke-width="1.5"/>` +
@@ -132,7 +82,7 @@
       '<ellipse cx="33.5" cy="8.8" rx="5.2" ry="3.1" transform="rotate(14 33.5 8.8)"/></g>' +
       `<path d="M22.5 15.5L27.5 22" stroke="${RED}" stroke-width="2.2"/><circle cx="33" cy="7.8" r=".9" fill="${INK}"/>` +
       `<circle cx="38.4" cy="10.2" r="${lead ? 2.4 : 1.2}" fill="${lead ? RED : INK}"/></g>`;
-    document.querySelector('.radar-wrap').insertAdjacentHTML('beforeend',
+    return ['.radar-wrap', 'beforeend',
       '<div class="santa" aria-hidden="true"><svg viewBox="0 -8 212 68" stroke-linecap="round" stroke-linejoin="round">' +
       `<path d="M42 28Q66 38 88 32L132 28L176 24" fill="none" stroke="${INK}" stroke-width="1"/>` +
       `<g transform="translate(3 15)" stroke="${INK}" stroke-width="1.3"><path d="M5 39H42Q51 39 49 31M14 32V39M35 32V39" fill="none" stroke-width="2"/>` +
@@ -140,21 +90,29 @@
       `<path d="M30 9L39 11.5L38 15L29 14Z" fill="${RED}"/><circle cx="40" cy="13" r="2.2" fill="#fff"/><circle cx="29" cy="3" r="4.4" fill="#f2c39b"/>` +
       `<path d="M25 4Q30 6 33.6 3.6Q34 11 29 12Q24 10 25 4Z" fill="#fff"/><path d="M24.5 0L18-7Q28-10 33.4-.6Z" fill="${RED}"/><circle cx="18" cy="-6.5" r="2.2" fill="#fff"/>` +
       `<path d="M4 14Q2 7 8 8Q10 20 20 20H35Q41 20 42 13Q48 14 45 23Q43 33 33 33H14Q5 31 4 14Z" fill="${RED}"/><path d="M9 25Q24 29 41 24" fill="none" stroke="${GOLD}" stroke-width="2.4"/></g>` +
-      deer(74, 17) + deer(118, 13) + deer(162, 9, true) + '</svg></div>');
+      deer(74, 17) + deer(118, 13) + deer(162, 9, true) + '</svg></div>'];
   })();
 
   const miniTree = `<svg class="day-mark" viewBox="0 0 30 34" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"><rect x="13" y="27" width="4" height="6" fill="#8a5a34"/>` +
     `<path d="M15 4L22 14H19L27 27H3L11 14H8Z" fill="${GREEN}"/>${star(15, 5, 5, GOLD)}<g fill="${RED}" stroke="none"><circle cx="12" cy="22" r="2"/><circle cx="19" cy="24" r="2"/><circle cx="16" cy="15" r="1.8"/></g></svg>`;
 
-  window.InkHoliday = {
+  return {
+    vars: { '--stripe-a': RED, '--stripe-b': '#fff', '--red': '#b3241b', '--greet': GREEN },
+    art: {
+      corner: svg(64, 50, holly), title: svg(64, 50, holly), photo: svg(64, 50, holly),
+      ring: wreath(), topper: svg(80, 52, bow), side: tree(),
+      hang1: ornament(RED, `<path d="M5 224Q30 236 55 224M5 236Q30 248 55 236" fill="none" stroke="${GOLD}" stroke-width="3"/>`),
+      hang2: ornament(GOLD, `<path d="M5 232L12 225L20 232L30 225L40 232L48 225L55 232" fill="none" stroke="${RED}" stroke-width="3"/>`),
+      hang3: ornament(GREEN, star(30, 232, 13, GOLD)),
+      hang4: ornament(BLUE, '<path d="M30 218V246M18 225L42 239M42 225L18 239" stroke="#fff" stroke-width="2.4"/>'),
+      hang5: ornament(RED, `<path d="M5 224Q30 236 55 224M5 236Q30 248 55 236" fill="none" stroke="${GOLD}" stroke-width="3"/>`),
+    },
+    add: [lights, snow, santa],
     dayMark: d => d.getMonth() === 11 && d.getDate() === 25 ? miniTree : '',
-    greeting(now = new Date()) {
-      const m = now.getMonth(), d = now.getDate(), days = n => `${n} DAY${n === 1 ? '' : 'S'}`;
-      if (m === 11 && d < 25) return `${days(25 - d)} UNTIL CHRISTMAS`;
-      if (m === 11 && d === 25) return 'MERRY CHRISTMAS!';
-      if (m === 11) return `HAPPY HOLIDAYS! ${days(32 - d)} UNTIL THE NEW YEAR`;
-      if (m === 0 && d === 1) return 'HAPPY NEW YEAR!';
-      return "SEASON'S GREETINGS";
+    greeting(now) {
+      const left = 25 - now.getDate();
+      if (now.getMonth() !== 11 || left < 0) return 'HAPPY HOLIDAYS!';
+      return left ? `${left} DAY${left === 1 ? '' : 'S'} UNTIL CHRISTMAS` : 'MERRY CHRISTMAS!';
     },
   };
-})();
+});

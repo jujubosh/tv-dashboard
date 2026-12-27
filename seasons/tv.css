@@ -1,0 +1,141 @@
+/* Where the archived v1 (90s) dashboard puts the seasonal slots. Drawings and colors
+   come from the active skin (engine.js); with none active, nothing here applies. */
+
+/* Garland along the top edge, with headroom so it clears the type */
+.has-corner .header { height: 14vh; padding-top: 1.9rem; }
+.has-corner .bottom-stripe {
+  height: .7rem;
+  background: repeating-linear-gradient(-55deg, var(--stripe-a) 0 .9rem, var(--stripe-b) .9rem 1.8rem);
+}
+/* The taller header costs the station report some height: give it back from the compass */
+.season .wind-cv { width: 12rem; height: 12rem; margin-top: .4rem; }
+.season .sbox .rows { margin-top: 1rem; }
+.ticker-text.season-msg { color: var(--greet, var(--yellow)); font-weight: bold; }
+.falling { opacity: .75; }
+
+/* corner: on the logo. title: after the calendar month */
+.has-corner .logo::after {
+  content: ''; position: absolute; top: -1.7rem; left: -1.5rem; width: 3.6rem; height: 3rem;
+  background: var(--art-corner) center / contain no-repeat; transform: rotate(-14deg);
+}
+.has-title .month-title::after {
+  content: ''; display: inline-block; width: 2.6rem; height: 2.2rem; margin-left: .8rem; vertical-align: -.3rem;
+  background: var(--art-title) center / contain no-repeat;
+}
+
+/* ring: around the current-conditions icon */
+.has-ring #curIcon {
+  height: 17rem; display: flex; align-items: center; justify-content: center; font-size: 6rem;
+  background: var(--art-ring) center / contain no-repeat;
+}
+.has-ring .temp-hero { font-size: 9.5rem; }
+
+/* topper: corner of each station report box */
+.has-topper .sbox { position: relative; }
+.has-topper .sbox::before {
+  content: ''; position: absolute; top: .3rem; right: .6rem; width: 5.4rem; height: 3.5rem;
+  background: var(--art-topper) center / contain no-repeat;
+}
+
+/* hang1-5: hung above the forecast cards */
+.has-hang1 .slide[data-slide="extended"] { padding-top: 8.5rem; padding-bottom: 1.8rem; }
+.has-hang1 .fcard { position: relative; overflow: visible; }
+.has-hang1 .fcard::before {
+  content: ''; position: absolute; left: 50%; bottom: calc(100% + var(--hang)); width: 4.8rem; height: 20.8rem;
+  margin-left: -2.4rem; background: var(--orn) center / contain no-repeat;
+}
+.fcard:nth-child(1) { --orn: var(--art-hang1); --hang: .5rem; }
+.fcard:nth-child(2) { --orn: var(--art-hang2); --hang: 1.4rem; }
+.fcard:nth-child(3) { --orn: var(--art-hang3); --hang: .5rem; }
+.fcard:nth-child(4) { --orn: var(--art-hang4); --hang: 1.4rem; }
+.fcard:nth-child(5) { --orn: var(--art-hang5); --hang: .5rem; }
+
+/* side: right margin of the local forecast */
+.has-side .forecast-paragraph { max-width: 73%; font-size: 1.85rem; line-height: 1.48; }
+.has-side .slide[data-slide="local"]::after {
+  content: ''; position: absolute; right: 1.6rem; bottom: 2rem; width: 21rem; height: 33rem;
+  background: var(--art-side) center bottom / contain no-repeat;
+}
+
+/* photo: top corners of the photo slide */
+.has-photo .photo-wrap::before, .has-photo .photo-wrap::after {
+  content: ''; position: absolute; top: .6rem; width: 6.5rem; height: 6.5rem; z-index: 2;
+  background: var(--art-photo) center / contain no-repeat;
+}
+.has-photo .photo-wrap::before { left: .6rem; }
+.has-photo .photo-wrap::after { right: .6rem; }
+
+/* New Year: countdown beside the current conditions */
+.ny-count { position: absolute; right: 1.6rem; top: 50%; width: 21rem; margin-top: -8rem; text-align: center; }
+.ny-kicker { font-size: 1.5rem; color: var(--dim); }
+.ny-year { font: italic bold 7rem/1.2 var(--sans); color: var(--ny-year); text-shadow: 3px 4px 8px rgba(0,0,0,.5); }
+.ny-left { font-size: 1.75rem; color: var(--bright); white-space: nowrap; }
+
+/* ── Christmas ── */
+/* Extra headroom so the hat can sit on the logo roof without clipping. */
+.season-christmas .header { overflow: visible; height: 13vh; padding-top: 1.85rem; }
+.season .logo { position: relative; z-index: 3; }
+/* Brim rests on the top edge of the blue box — logo wearing the hat. */
+.santa-hat {
+  position: absolute; top: -2.28rem; left: 0.35rem; width: 3.45rem; height: 2.42rem;
+  pointer-events: none; z-index: 6; overflow: visible;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.55));
+  transform: rotate(-10deg);
+  transform-origin: 40% 100%;
+}
+.logo.big .santa-hat {
+  top: -3.2rem; left: 0.35rem; width: 5.4rem; height: 3.8rem;
+}
+
+/* Repeated hanging light sections across the header */
+.xmas-lights {
+  position: absolute; top: 0; height: 3.4rem;
+  z-index: 5; pointer-events: none; overflow: visible;
+}
+.xmas-bulb circle {
+  filter: drop-shadow(0 0 0.35rem rgba(255, 220, 140, .35));
+}
+/* One soft dim; engine.js adds .blink to random bulbs */
+.xmas-bulb.blink circle { animation: xmasBlink .7s ease-in-out; }
+@keyframes xmasBlink {
+  0%, 100% { opacity: 1; }
+  40%, 60% { opacity: .5; }
+}
+
+/* Santa over the radar map: one pass per 12s slide, replayed while pinned or paused */
+.santa-fly {
+  position: absolute; top: 13%; left: 0; width: 100%; pointer-events: none;
+  transform: translateX(-24rem);
+}
+.santa-fly svg {
+  display: block; width: 22rem; overflow: visible;
+  filter: drop-shadow(0 .15rem .25rem rgba(0,0,0,.7));
+}
+.slide.active .santa-fly { animation: santaFlyTv 12s linear infinite; }
+.slide.active .santa-fly svg { animation: santaBob 2.4s ease-in-out infinite alternate; }
+.slide.active .santa-fly .leg-f { animation: gallop .35s ease-in-out infinite alternate; transform-origin: 22px 22px; }
+.slide.active .santa-fly .leg-b { animation: gallop .35s ease-in-out infinite alternate-reverse; transform-origin: 9px 22px; }
+@keyframes santaFlyTv { 0%, 6% { transform: translateX(-24rem); } 88%, 100% { transform: translateX(100%); } }
+
+/* A few quiet snowflakes — cable-weather purple, not a snowstorm */
+.season-christmas .header-bg::after {
+  background:
+    radial-gradient(circle at 12% 28%, rgba(255,255,255,.6) 0 0.14rem, transparent 0.18rem),
+    radial-gradient(circle at 38% 18%, rgba(255,255,255,.4) 0 0.1rem, transparent 0.14rem),
+    radial-gradient(circle at 72% 32%, rgba(255,255,255,.45) 0 0.12rem, transparent 0.16rem),
+    radial-gradient(circle at 88% 22%, rgba(255,255,255,.35) 0 0.09rem, transparent 0.12rem),
+    linear-gradient(155deg, transparent 0 25%,
+      rgba(240,184,122,.4) 25%, rgba(240,184,122,.15) 30%, transparent 30%);
+}
+.season-christmas .bottom-stripe {
+  background: linear-gradient(90deg,
+    var(--orange-hot),
+    #8a2a2a 28%,
+    var(--orange-warm) 48%,
+    #2a6a3a 68%,
+    var(--orange-peach) 85%,
+    var(--orange-warm));
+}
+.season-christmas .dot.active {
+  box-shadow: 0 0 0 0.12rem rgba(200, 60, 60, .55);
+}

@@ -1,8 +1,9 @@
 # The Weather Station: wall dashboard
 
-A 90s cable-weather-style dashboard for the Apolosign 15.6" (1920×1080) wall
+An ink-on-white weather and family dashboard for the Apolosign 15.6" (1920×1080) wall
 calendar: live readings from the Ambient Weather WS-2000, forecast, NOAA radar,
 a month calendar and a photo album, rotating like "Local on the 8s".
+The original 90s cable-weather look is archived, still working, at `v1/`.
 
 ## How it fits together
 
@@ -29,6 +30,16 @@ when active). Order and timing are in `config.js`.
 
 Touch: **right third** = next, **left third** = back, **middle** = pause (resumes
 after 5 minutes). Between 10 PM and 6 AM it dims to a quiet clock; tap to wake.
+
+## Seasonal skins
+
+The main and archived `v1/` dashboards dress up by date and go back to their normal
+look in between. Dates are the `seasons` list in `config.js`; the drawings are in
+`seasons/`. Preview any skin with `?season=newyear`, or `?season=off` for none.
+
+To add one: copy `seasons/newyear.js` (it suits both pages), change the drawings,
+add its `<script>` to `index.html` and `v1/index.html`, and add its dates to
+`config.js`. What's coming next is in `seasons/PLAN.md`.
 
 ## Run it locally
 
