@@ -587,9 +587,12 @@ const BASEMAPS = {
 };
 async function buildRadar(o) {
   const { W, H, zoom = 8, basemap = 'terrain', tint, stateColor = 'rgba(15,18,30,0.85)', stateHalo = 'rgba(255,255,250,0.3)',
-          stateWidth = 3.5, pinColor = '#ffdd44', font = "bold 30px 'Share Tech Mono', monospace", radarAlpha = 0.85, credit = true } = o;
+          stateWidth = 3.5, pinColor = '#ffdd44', font = "bold 30px 'Share Tech Mono', monospace", radarAlpha = 0.85, credit = true,
+          // Vertical pin placement as a fraction of the frame height (0 = top, 0.5 = center).
+          // Below 0.5 pans the map south so more of Georgia / Alabama shows under the station.
+          pinAt = 0.5 } = o;
   await loadStates();
-  const c = mercPx(S.lat, S.lon, zoom), x0 = c.x - W / 2, y0 = c.y - H / 2;
+  const c = mercPx(S.lat, S.lon, zoom), pinY = H * pinAt, x0 = c.x - W / 2, y0 = c.y - pinY;
   async function tiles(ctx, urlFn, alpha = 1) {
     const jobs = [];
     for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + H) / 256); ty++)
@@ -637,9 +640,9 @@ async function buildRadar(o) {
     states(ctx);
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 6; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 2;
-    ctx.fillStyle = pinColor; ctx.beginPath(); ctx.arc(W / 2, H / 2, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pinColor; ctx.beginPath(); ctx.arc(W / 2, pinY, 8, 0, Math.PI * 2); ctx.fill();
     ctx.font = font; ctx.textBaseline = 'middle';
-    ctx.fillText((S.locName || 'HOME').split(',')[0].toUpperCase(), W / 2 + 18, H / 2);
+    ctx.fillText((S.locName || 'HOME').split(',')[0].toUpperCase(), W / 2 + 18, pinY);
     ctx.restore();
     if (credit) {
       ctx.font = '13px Arial'; ctx.fillStyle = 'rgba(255,255,255,.5)';
