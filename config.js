@@ -18,7 +18,9 @@ window.DASH_CONFIG = {
   // wear their normal look. Remove a line to drop a skin. Preview one early
   // by adding ?season=newyear to the address (?season=off for none).
   // The drawings live in seasons/.
+  // For a one-time run use full dates ('2026-12-27'). The first match wins.
   seasons: [
+    { id: 'newyear',   from: '2026-12-27', to: '2026-12-29' },  // early start, this year only
     { id: 'christmas', from: '12-01', to: '12-29' },
     { id: 'newyear',   from: '12-30', to: '01-01' },
   ],

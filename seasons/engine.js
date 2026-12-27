@@ -66,11 +66,14 @@
     },
   };
 
-  // from/to are 'MM-DD', both days included; a range may run past New Year.
+  // from/to are 'MM-DD' (every year; may run past New Year) or 'YYYY-MM-DD' (once). Both days included.
   function pick(d) {
     if (forced) return defs[forced] ? forced : null;
-    const k = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const hit = (CFG.seasons || []).find(s => s.from <= s.to ? k >= s.from && k <= s.to : k >= s.from || k <= s.to);
+    const p = n => String(n).padStart(2, '0'), md = `${p(d.getMonth() + 1)}-${p(d.getDate())}`, ymd = `${d.getFullYear()}-${md}`;
+    const hit = (CFG.seasons || []).find(s => {
+      const k = s.from.length > 5 ? ymd : md;
+      return s.from <= s.to ? k >= s.from && k <= s.to : k >= s.from || k <= s.to;
+    });
     return hit && defs[hit.id] ? hit.id : null;
   }
   function mount(next) {
