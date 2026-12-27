@@ -205,8 +205,12 @@ body { text-shadow: 0 0 0.15em currentColor; }
 .month-dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 .3rem; }
 .month-dow div { text-align: center; color: var(--orange-peach); font-size: 1.15rem; letter-spacing: .15rem; padding-bottom: .2rem; }
 .month-weeks { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .3rem; }
-.wk { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: .3rem; row-gap: .15rem; }
-.wk.past { flex: .5; }
+.wk { flex: .65; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: .3rem; row-gap: .15rem; }
+.wk.past { flex: .4; }
+.wk.focus { flex: 2.35; }
+.wk.focus .wk-num .n { font-size: 1.55rem; }
+.wk.focus .wk-bar { font-size: 1.22rem; line-height: 1.6; }
+.wk.focus .mev { font-size: 1.22rem; }
 .wk-cell { background: rgba(0,0,0,.25); border: 1px solid var(--panel-border); border-radius: 3px; }
 .wk-cell.weekend { background: rgba(0,0,0,.32); }
 .wk-cell.past { background: rgba(0,0,0,.45); }

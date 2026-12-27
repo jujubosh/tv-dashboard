@@ -431,13 +431,22 @@ function nextEvent() {
 }
 /* Month model for grid renderers:
    { year, month, weeks: [{ days:[{date,key,inMonth,isToday,isPast,weekend,fc}],
-       bars:[{ev,col,span,lane,contL,contR}], lanes, timed:[[ev...] x7], past }] }
+       bars:[{ev,col,span,lane,contL,contR}], lanes, timed:[[ev...] x7], past, focus }] }
    Multi-day events become bars with lanes (like Google Calendar); everything
-   else is listed per day. */
+   else is listed per day. `focus` marks the current week and the following
+   week so themes can give those rows more height as the date moves. */
 function monthModel(ref = new Date(), maxLanes = 3) {
   const y = ref.getFullYear(), m = ref.getMonth(), first = new Date(y, m, 1);
-  const lead = first.getDay(), nWeeks = Math.ceil((lead + new Date(y, m + 1, 0).getDate()) / 7);
+  const lead = first.getDay();
+  // Enough Sunday-start rows to cover the month…
+  let nWeeks = Math.ceil((lead + new Date(y, m + 1, 0).getDate()) / 7);
   const today = startOfDay(new Date()), todayK = dayKey(today);
+  // …and always enough to show the current week plus the following week,
+  // even when that second week spills into the next month.
+  const focusStart = addDays(today, -today.getDay());
+  const focusEnd = addDays(focusStart, 14);
+  const gridStart = addDays(first, -lead);
+  while (addDays(gridStart, nWeeks * 7) < focusEnd) nWeeks++;
   const evs = S.bundle?.events || [];
   const weeks = [];
   for (let w = 0; w < nWeeks; w++) {
@@ -465,7 +474,8 @@ function monthModel(ref = new Date(), maxLanes = 3) {
     }
     const timed = days.map(d => eventsOn(d.date).filter(ev => !isMultiDay(ev)));
     weeks.push({ days, bars: bars.filter(b => b.lane < maxLanes), lanes: Math.min(maxLanes, laneEnd.length),
-                 timed, hiddenPerCol, past: dayKey(addDays(we, -1)) < todayK });
+                 timed, hiddenPerCol, past: dayKey(addDays(we, -1)) < todayK,
+                 focus: ws < focusEnd && we > focusStart });
   }
   return { year: y, month: m, weeks };
 }

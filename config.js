@@ -26,15 +26,17 @@ window.DASH_CONFIG = {
     { id: 'station',  secs: 10 },  // rain totals, indoor, solar, gusts
     { id: 'trends',   secs: 12 },  // 24-hour station graphs
     { id: 'month',    secs: 25 },  // Google Calendar month view
-    { id: 'photos',   secs: 24 },  // photo album (several photos per visit)
+    { id: 'photos',   secs: 16 },  // photo album — first of two visits
     { id: 'extended', secs: 10 },  // 5-day forecast cards
     { id: 'local',    secs: 12 },  // NWS forecast text
     { id: 'upcoming', secs: 15 },  // next 7 days, agenda style
     { id: 'radar',    secs: 12 },  // animated radar
-    { id: 'photos',   secs: 24 },  // photos again: they're the fun part
+    { id: 'photos',   secs: 16 },  // photo album — second of two visits
     { id: 'almanac',  secs: 8  },  // sun & moon
     { id: 'alerts',   secs: 15 },  // NWS alerts (only when active)
   ],
+  // Exactly two photos entries above. Each visit shows this many pictures.
+  photosPerVisit: 2,
   photoSecs: 8,                 // each photo inside a photos slide
 
   // Night mode: dims to a quiet clock + temperature. Tap to wake.

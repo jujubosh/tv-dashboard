@@ -222,7 +222,8 @@ function renderMonth() {
       }).join('') + (more ? `<div class="mev more">+${more} MORE</div>` : '') + '</div>';
     });
     // (repeat(0, …) is invalid CSS, so spell the lane rows out)
-    return `<div class="wk${wk.past ? ' past' : ''}" style="grid-template-rows:auto ${'auto '.repeat(wk.lanes)}minmax(0,1fr)">${h}</div>`;
+    // `.focus` = this week + next week — those rows stay larger as the date moves.
+    return `<div class="wk${wk.past ? ' past' : ''}${wk.focus ? ' focus' : ''}" style="grid-template-rows:auto ${'auto '.repeat(wk.lanes)}minmax(0,1fr)">${h}</div>`;
   }).join('');
   document.querySelectorAll('#monthWeeks .wk-list').forEach(l => D.fitList(l, 'mev more'));
   renderMonthSide();
@@ -271,11 +272,14 @@ function renderUpcoming() {
 // Photos: crossfading layers; two portraits share the screen
 // ══════════════════════════════════════════════════════════════════
 let slotIdx = 0, photoTimer = null, front = false, photoErrs = 0;
+let photoVisitShown = 0, photoVisitTotal = 2;
 function showNextPhoto() {
   const slots = S.photoSlots;
   if (!slots.length) return;
+  if (photoVisitShown >= photoVisitTotal) { stopPhotos(); return; }
   const n = slotIdx % slots.length, slot = slots[n];
   slotIdx++;
+  photoVisitShown++;
   front = !front;
   const layer = $(front ? 'photoA' : 'photoB'), other = $(front ? 'photoB' : 'photoA');
   const wide = slot.length === 1;
@@ -287,12 +291,20 @@ function showNextPhoto() {
       layer.querySelector('.photo-imgs').className = `photo-imgs${wide ? '' : ' pair'}`;
       layer.querySelector('.photo-imgs').innerHTML = urls.map(u => `<img src="${u}" alt="">`).join('');
       layer.classList.add('show'); other.classList.remove('show');
-      $('photoCount').textContent = `${n + 1} / ${slots.length}`;
+      // Count within this photos visit (always 2), not the whole album.
+      $('photoCount').textContent = `${photoVisitShown} / ${photoVisitTotal}`;
       slots[slotIdx % slots.length].forEach(p => (new Image().src = D.photoUrl(p.u, 1920, 1080)));
+      if (photoVisitShown >= photoVisitTotal) stopPhotos();
     })
-    .catch(() => { if (++photoErrs < Math.min(slots.length, 10)) showNextPhoto(); });
+    .catch(() => { if (++photoErrs < Math.min(slots.length, 10)) { photoVisitShown--; showNextPhoto(); } });
 }
-const startPhotos = () => { stopPhotos(); showNextPhoto(); photoTimer = setInterval(showNextPhoto, CFG.photoSecs * 1000); };
+const startPhotos = () => {
+  stopPhotos();
+  photoVisitShown = 0;
+  photoVisitTotal = Math.max(1, CFG.photosPerVisit || 2);
+  showNextPhoto();
+  photoTimer = setInterval(showNextPhoto, CFG.photoSecs * 1000);
+};
 const stopPhotos = () => { clearInterval(photoTimer); photoTimer = null; };
 
 // ── Radar ──
