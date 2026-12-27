@@ -54,3 +54,12 @@
 @keyframes flyAcross { 0%, 4% { transform: translateX(-40rem); } 92%, 100% { transform: translateX(100%); } }
 @keyframes hop { from { transform: translateY(1rem); } to { transform: translateY(-3rem) rotate(-3deg); } }
 @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+
+/* Dark mode: chalk edge for the drawings that live in the page (the rest carry
+   their own, see kit.svg), and quieter falling pieces */
+[data-mode="dark"] .garland, [data-mode="dark"] .santa svg, [data-mode="dark"] .flyer svg, [data-mode="dark"] .day-mark {
+  filter: drop-shadow(0 0 .05rem #efe7d6) drop-shadow(0 0 .05rem #efe7d6);
+}
+[data-mode="dark"] .falling { opacity: .85; }
+[data-mode="dark"].season-christmas .falling, [data-mode="dark"].season-newyear .falling { opacity: .4; }
+[data-mode="dark"] .ny-year { -webkit-text-stroke: 0; }

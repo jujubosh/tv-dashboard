@@ -24,15 +24,20 @@
   let id = null, skin = null, undo = [];
 
   // The page says which look it has: <html data-look="ink"> or "tv".
+  // (<html data-mode="dark"> turns ink into inkdark.)
   //   INK outlines shapes · LINE is for bare lines on the background · FACE is a blank area
   const LOOKS = {
     ink: { dark: false, INK: '#1c1814', LINE: '#1c1814', FACE: '#fdfdfd', backdrop: '.paper' },
+    // Dark mode: the drawings keep their ink outlines and get a chalk edge around them.
+    inkdark: { dark: true, halo: '#efe7d6', INK: '#1c1814', LINE: '#efe7d6', FACE: '#1c1916', backdrop: '.paper' },
     tv: { dark: true, INK: '#140a30', LINE: '#f0d9a8', FACE: '#2a2170', backdrop: '.bg-timeshift' },
   };
-  const look = LOOKS[root.dataset.look] || LOOKS.ink, { INK } = look;
+  const look = LOOKS[root.dataset.look + (root.dataset.mode || '')] || LOOKS[root.dataset.look] || LOOKS.ink, { INK } = look;
   const kit = {
     look, INK,
-    svg: (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`,
+    svg: (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" stroke-linecap="round" stroke-linejoin="round">${look.halo
+      ? `<filter id="chalk" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><feMorphology in="SourceAlpha" operator="dilate" radius="1.1"/><feComposite in2="SourceAlpha" operator="over"/><feColorMatrix values="0 0 0 0 .94 0 0 0 0 .91 0 0 0 0 .84 0 0 0 1 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><g filter="url(#chalk)">${body}</g>`
+      : body}</svg>`,
     // Same "random" numbers every load, so the drawings never change.
     rng: (seed = 7) => () => (seed = seed * 16807 % 2147483647) / 2147483647,
     star(cx, cy, r, fill, inner = .42) {
@@ -119,6 +124,13 @@
       return from <= to ? k >= from && k <= to : k >= from || k <= to;
     })?.id || null;
   }
+  // Same hue, lifted to a lightness that reads on black.
+  const lighten = hex => {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo, l = (hi + lo) / 2;
+    const h = !d ? 0 : hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    const sat = !d ? 0 : d / (1 - Math.abs(2 * l - 1));
+    return `hsl(${Math.round(h * 60)}, ${Math.round(Math.min(.85, Math.max(sat, .5)) * 100)}%, ${Math.round(Math.max(l, .68) * 100)}%)`;
+  };
   function mount(next) {
     undo.forEach(fn => fn());
     undo = []; skin = null; id = next;
@@ -129,6 +141,8 @@
     undo.push(() => root.classList.remove(...classes));
     const vars = { ...skin.vars };
     for (const [k, s] of Object.entries(skin.art || {})) vars[`--art-${k}`] = `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+    // Skin accents are mixed for white paper; lift them to read on black.
+    if (look.halo) for (const k of ['--red', '--greet', '--accent']) if (vars[k]) vars[k] = lighten(vars[k]);
     for (const [k, v] of Object.entries(vars)) { root.style.setProperty(k, v); undo.push(() => root.style.removeProperty(k)); }
     for (const [sel, pos, html] of skin.add || []) {
       const t = document.createElement('template');

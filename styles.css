@@ -326,3 +326,21 @@ html, body {
   font: italic 1.3rem var(--display); background: var(--ink); color: var(--paper);
   padding: .3rem 1rem;
 }
+
+/* ── Dark mode: warm chalk on near-black (html[data-mode="dark"]) ── */
+[data-mode="dark"] {
+  color-scheme: dark;
+  --paper: #14120f; --paper-2: #1c1916;
+  --ink: #efe7d6; --soft: #b0a795; --faint: #48423a; --rule: #efe7d6;
+  --red: #f08a7a; --blue: #8fbbe8;
+}
+[data-mode="dark"] .paper { display: none; }
+[data-mode="dark"] .caution, [data-mode="dark"] .alert-title.watch { color: #f0c060 !important; }
+[data-mode="dark"] .wk-cell.today, [data-mode="dark"] .up-row.today { background: rgba(240, 138, 122, .13); }
+[data-mode="dark"] .wk-num.other .n, [data-mode="dark"] .wk.past .wk-num .n { color: #756d60; }
+[data-mode="dark"] .up-none, [data-mode="dark"] .ticker-sep { color: #756d60; }
+[data-mode="dark"] .photo-imgs img { background: #000; box-shadow: 0 0 0 .08rem var(--faint); filter: brightness(.9); }
+[data-mode="dark"] .radar-time, [data-mode="dark"] .radar-legend { background: rgba(20, 18, 15, .85); }
+[data-mode="dark"] .bottom-bar.alert-warning { background: #571c16; }
+[data-mode="dark"] .bottom-bar.alert-watch { background: #4a3a12; }
+[data-mode="dark"] .night { background: #000; }

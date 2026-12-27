@@ -2,6 +2,14 @@
 /* Ink-and-paper dashboard: the main page. Data comes from core.js. */
 const D = window.Dash, { S, CFG, $ } = D;
 const { num, esc, compass, clock12, shortTime, DAYS, MONTHS, MONTHS_FULL, WMO_LONG, WMO_CARD, safe } = D;
+const DARK = document.documentElement.dataset.mode === 'dark';
+// Colors for the canvases, which can't use the CSS variables.
+const C = DARK
+  ? { ink: '#efe7d6', soft: '#b0a795', red: '#f08a7a', blue: '#8fbbe8', grid: 'rgba(239,231,214,0.16)', midnight: 'rgba(240,138,122,0.5)' }
+  : { ink: '#1c1814', soft: '#4a4a4a', red: '#8c2a22', blue: '#2c4a6e', grid: 'rgba(28,24,20,0.17)', midnight: 'rgba(140,42,34,0.45)' };
+const RADAR = DARK
+  ? { basemap: 'dark', stateColor: 'rgba(239,231,214,0.75)', stateHalo: 'rgba(0,0,0,0.6)', pinColor: '#ffb4a6' }
+  : { basemap: 'light', tint: 'rgba(255,255,255,0.35)', stateColor: 'rgba(28,24,20,0.9)', stateHalo: 'rgba(255,255,255,0.9)', pinColor: '#8c2a22' };
 const icon = (code, night) => wxIcon(D.wxKind(code, night));
 
 // ══════════════════════════════════════════════════════════════════
@@ -82,7 +90,7 @@ function renderStation() {
         ${st.lightning_day != null ? row('LIGHTNING TODAY', num(st.lightning_day)) : ''}
         ${st.lightning_time ? row('LAST STRIKE', `${(() => { const t = new Date(st.lightning_time); return Date.now() - t < 864e5 ? clock12(t) : `${MONTHS[t.getMonth()]} ${t.getDate()}`; })()} · ${num(st.lightning_distance, 1)} MI`) : ''}
       </div></div>`;
-  D.windCompass($('windCv'), { accent: '#1c1814', font: "600 {s}px 'Libre Baskerville', serif" });
+  D.windCompass($('windCv'), { accent: DARK ? C.red : C.ink, font: "600 {s}px 'Libre Baskerville', serif" });
 }
 
 function renderExtended() {
@@ -145,7 +153,7 @@ function drawChart(canvas, series, { dp = 0, unit = '' } = {}) {
   const Y = v => T + (1 - (v - lo) / (hi - lo)) * (h - T - B);
   const font = s => `${s * R}px 'Source Serif 4', Georgia, serif`;
   ctx.font = font(1.15); ctx.textBaseline = 'middle';
-  ctx.strokeStyle = 'rgba(28,24,20,0.18)'; ctx.lineWidth = 1; ctx.fillStyle = '#4a4a4a';
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.fillStyle = C.soft;
   for (let v = lo; v <= hi + step / 2; v += step) {
     ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(w - Rt, Y(v)); ctx.stroke();
     ctx.textAlign = 'right'; ctx.fillText(v.toFixed(dp) + unit, L - R * 0.5, Y(v));
@@ -155,9 +163,9 @@ function drawChart(canvas, series, { dp = 0, unit = '' } = {}) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   for (let t = first.getTime(); t <= t1; t += 3 * 3600e3) {
     const d = new Date(t), x = X(t);
-    ctx.strokeStyle = d.getHours() === 0 ? 'rgba(140,42,34,0.45)' : 'rgba(28,24,20,0.16)';
+    ctx.strokeStyle = d.getHours() === 0 ? C.midnight : C.grid;
     ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, h - B); ctx.stroke();
-    ctx.fillStyle = d.getHours() === 0 ? '#8c2a22' : '#4a4a4a';
+    ctx.fillStyle = d.getHours() === 0 ? C.red : C.soft;
     if (x > L + R * 1.5) ctx.fillText(d.getHours() === 0 ? DAYS[d.getDay()] : shortTime(d), x, h - B + R * 0.45);
   }
   for (const s of series) {
@@ -183,8 +191,8 @@ function drawTrends() {
   if (h.length < 6) return;
   const pts = key => h.filter(r => r[key] != null).map(r => ({ t: r.dateutc, v: r[key] }));
   const dew = h.filter(r => r.tempf != null && r.humidity != null).map(r => ({ t: r.dateutc, v: r.dewPoint ?? D.dewPointF(r.tempf, r.humidity) }));
-  drawChart($('chartTemp'), [{ pts: dew, color: '#2c4a6e', dash: true }, { pts: pts('tempf'), color: '#1c1814' }], { unit: '°' });
-  drawChart($('chartBaro'), [{ pts: pts('baromrelin'), color: '#8c2a22' }], { dp: 2 });
+  drawChart($('chartTemp'), [{ pts: dew, color: C.blue, dash: true }, { pts: pts('tempf'), color: C.ink }], { unit: '°' });
+  drawChart($('chartBaro'), [{ pts: pts('baromrelin'), color: C.red }], { dp: 2 });
   const tr = D.pressureTrend();
   $('baroTrendLbl').textContent = tr ? `${tr.arrow} ${tr.word} (${tr.diff >= 0 ? '+' : ''}${tr.diff.toFixed(2)} IN / 3 HR)` : '';
 }
@@ -322,7 +330,7 @@ function startRadar() {
   }
   stopRadarAnim = D.playRadar(c, S.radar, (f, last) => {
     $('radarTime').textContent = `Radar ${clock12(new Date(f.time))}`;
-    $('radarTime').style.color = last ? '#1c1814' : '#4a4a4a';
+    $('radarTime').style.color = last ? C.ink : C.soft;
   });
 }
 const stopRadar = () => { stopRadarAnim?.(); stopRadarAnim = null; };
@@ -428,7 +436,7 @@ D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); u
 
 (async function init() {
   document.querySelectorAll('[data-logo]').forEach(el => (el.textContent = 'The Weather Station'));
-  const ok = await D.start({ radar: { W: 1824, H: 800, zoom: 8, basemap: 'light', tint: 'rgba(255,255,255,0.35)', stateColor: 'rgba(28,24,20,0.9)', stateHalo: 'rgba(255,255,255,0.9)', pinColor: '#8c2a22', font: "bold 28px 'Libre Baskerville', serif" } });
+  const ok = await D.start({ radar: { W: 1824, H: 800, zoom: 8, ...RADAR, font: "bold 28px 'Libre Baskerville', serif" } });
   $('loadingScreen').classList.add('hidden');
   if (!ok) return;
   $('app').classList.add('ready');

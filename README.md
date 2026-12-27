@@ -22,6 +22,12 @@ photo links and Ambient keys. To lock it down again, add a `DASH_PASSPHRASE`
 secret (and to the workflow env); the bundle is then AES-GCM encrypted and the
 screen needs `#k=PASSPHRASE` once.
 
+## Dark mode
+
+The main page with `?mode=dark`, or its short address `/dark/`: chalk on
+near-black, same slides, data and seasonal skins. Use either as the kiosk's
+start URL.
+
 ## Slides
 
 Current conditions · station report · 24-hour trends · month calendar · photos ·
