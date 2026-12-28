@@ -1,6 +1,6 @@
 'use strict';
 /* New Year for both dashboards: gold, blue, berry and teal. */
-Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling, burst, fireworks }) => {
+Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling, digits, burst, fireworks }) => {
   const { LINE, FACE, dark } = look, CREAM = '#fff6dc';
   const [GOLD, NAVY, PINK, TEAL] = dark ? ['#ffcf3f', '#4a74e8', '#f0508e', '#2fc4bb'] : ['#e2a922', '#27408b', '#c4316b', '#1f8f8a'];
   const colors = [GOLD, NAVY, PINK, TEAL], rnd = rng(11);
@@ -102,8 +102,8 @@ Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling, burst,
       const box = document.querySelector('.ny-count'), y = yearFor(now), left = new Date(y, 0, 1) - now;
       const p = n => String(n).padStart(2, '0'), s = Math.ceil(left / 1000), d = Math.floor(s / 86400);
       box.children[0].textContent = left > 0 ? 'Counting down to' : 'Happy New Year!';
-      box.children[2].textContent = left > 0
-        ? `${d ? `${d} day${d === 1 ? '' : 's'} · ` : ''}${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}` : 'Cheers to a bright one';
+      box.children[2].innerHTML = left > 0
+        ? digits(`${d ? `${d} day${d === 1 ? '' : 's'} · ` : ''}${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`) : 'Cheers to a bright one';
     },
   };
 });

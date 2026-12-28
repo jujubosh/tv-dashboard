@@ -47,6 +47,8 @@
       });
       return `<polygon points="${p.join(' ')}" fill="${fill}" stroke="${INK}" stroke-width="1.4"/>`;
     },
+    // Libre Franklin has no even-width numerals, so ticking digits each get a fixed slot.
+    digits: s => s.replace(/\d/g, '<span class="dg">$&</span>'),
     // Garland along the top edge. piece(i, x, y, tilt) draws one hanging item.
     garland(piece, { swags = 6, per = 7 } = {}) {
       const W = 1920, w = W / swags;

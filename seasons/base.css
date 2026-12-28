@@ -63,3 +63,6 @@
 [data-mode="dark"] .falling { opacity: .85; }
 [data-mode="dark"].season-christmas .falling, [data-mode="dark"].season-newyear .falling { opacity: .4; }
 [data-mode="dark"] .ny-year { -webkit-text-stroke: 0; }
+
+/* One slot per ticking digit (kit.digits) */
+.dg { display: inline-block; width: .7em; text-align: center; }

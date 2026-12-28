@@ -399,7 +399,7 @@ let nightOn = false;
 D.on('tick', now => {
   // New day, new skin: redraw what the skin contributes to.
   if (Seasons.update(now)) { safe(renderMonth); safe(drawTrends); buildTicker(); }
-  $('clock').textContent = clock12(now, true);
+  $('clock').innerHTML = Seasons.kit.digits(clock12(now, true));
   $('dateDisplay').textContent = `${DAYS[now.getDay()]} ${MONTHS[now.getMonth()]} ${now.getDate()}`;
   const night = D.isNight(now);
   if (night !== nightOn) {

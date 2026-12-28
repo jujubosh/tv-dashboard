@@ -17,7 +17,7 @@
 html { font-size: min(1vw, 1.7778vh); }
 html, body {
   width: 100vw; height: 100vh; overflow: hidden;
-  font-family: var(--sans); font-variant-numeric: tabular-nums;
+  font-family: var(--sans);
   background: var(--paper);
   color: var(--ink);
   -webkit-user-select: none; user-select: none;
@@ -40,14 +40,15 @@ html, body {
 
 .header {
   height: 12vh; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: space-between;
+  /* equal side columns keep the temperatures dead center, whatever the title or clock */
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
   padding: 0 2.6rem;
   border-bottom: .18rem solid var(--ink);
   box-shadow: 0 .08rem 0 var(--ink);
 }
 .header-left { display: flex; align-items: baseline; gap: 1.4rem; }
 .header-title { font: 500 2.4rem var(--sans); }
-.header-temp { flex: 1; display: flex; justify-content: center; gap: 2.4rem; text-align: center; }
+.header-temp { display: flex; justify-content: center; gap: 2.4rem; text-align: center; }
 .ht-blk.in { padding-left: 2.4rem; border-left: 1px solid var(--faint); }
 .ht-val { font: 700 2.8rem/1 var(--sans); }
 .ht-feels { font-size: 1.05rem; color: var(--soft); margin-top: .2rem; }
