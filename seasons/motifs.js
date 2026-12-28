@@ -12,7 +12,7 @@
   const HEART = 'M0 18C-30-2-20-22-8-20C-3-19 0-15 0-12C0-15 3-19 8-20C20-22 30-2 0 18Z';
   const LEAF = 'M0 20C-15 8-13-10 0-22C13-10 15 8 0 20Z';
   const NOLINE = 'stroke="none"';
-  const text = (x, y, size, s, fill = INK) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="${size}" fill="${fill}" stroke="none">${s}</text>`;
+  const text = (x, y, size, s, fill = INK) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="${size}" fill="${fill}" stroke="none">${s}</text>`;
 
   const m = {
     heart: f => g(p(HEART, f) + p('M-12-12Q-16-8-13-2', 'none', 'stroke="#fff" stroke-width="2.4"')),

@@ -90,7 +90,7 @@ function renderStation() {
         ${st.lightning_day != null ? row('LIGHTNING TODAY', num(st.lightning_day)) : ''}
         ${st.lightning_time ? row('LAST STRIKE', `${(() => { const t = new Date(st.lightning_time); return Date.now() - t < 864e5 ? clock12(t) : `${MONTHS[t.getMonth()]} ${t.getDate()}`; })()} · ${num(st.lightning_distance, 1)} MI`) : ''}
       </div></div>`;
-  D.windCompass($('windCv'), { accent: DARK ? C.red : C.ink, font: "600 {s}px 'Libre Baskerville', serif" });
+  D.windCompass($('windCv'), { accent: DARK ? C.red : C.ink, font: "600 {s}px 'Libre Franklin', Arial, sans-serif" });
 }
 
 function renderExtended() {
@@ -151,7 +151,7 @@ function drawChart(canvas, series, { dp = 0, unit = '' } = {}) {
   if (hi === lo) hi = lo + step;
   const X = t => L + (t - t0) / (t1 - t0) * (w - L - Rt);
   const Y = v => T + (1 - (v - lo) / (hi - lo)) * (h - T - B);
-  const font = s => `${s * R}px 'Source Serif 4', Georgia, serif`;
+  const font = s => `${s * R}px 'Libre Franklin', Arial, sans-serif`;
   ctx.font = font(1.15); ctx.textBaseline = 'middle';
   ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.fillStyle = C.soft;
   for (let v = lo; v <= hi + step / 2; v += step) {
@@ -435,8 +435,7 @@ D.on('radar', () => { updateDots(); if (R.active === 'radar') startRadar(); });
 D.on('bundle', () => { safe(renderMonth); safe(renderUpcoming); buildTicker(); updateDots(); });
 
 (async function init() {
-  document.querySelectorAll('[data-logo]').forEach(el => (el.textContent = 'The Weather Station'));
-  const ok = await D.start({ radar: { W: 1824, H: 800, zoom: 8, ...RADAR, font: "bold 28px 'Libre Baskerville', serif" } });
+  const ok = await D.start({ radar: { W: 1824, H: 800, zoom: 8, ...RADAR, font: "bold 28px 'Libre Franklin', Arial, sans-serif" } });
   $('loadingScreen').classList.add('hidden');
   if (!ok) return;
   $('app').classList.add('ready');

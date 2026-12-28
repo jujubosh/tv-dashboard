@@ -25,7 +25,7 @@ Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling, burst,
     }
     s += `<circle cx="100" cy="100" r="77" fill="${NAVY}" stroke="${INK}" stroke-width="2.4"/><circle cx="100" cy="100" r="60" fill="${FACE}" stroke="${INK}" stroke-width="2"/>`;
     ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((n, i) =>
-      (s += `<text transform="rotate(${i * 30} 100 100)" x="100" y="37" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11.5" fill="${i ? '#fff' : GOLD}">${n}</text>`));
+      (s += `<text transform="rotate(${i * 30} 100 100)" x="100" y="37" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="11.5" fill="${i ? '#fff' : GOLD}">${n}</text>`));
     return svg(200, 200, s);
   }
 
@@ -34,7 +34,7 @@ Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling, burst,
   const plaque = (ch, fill, ink) => svg(60, 260, thread +
     `<rect x="4" y="196" width="52" height="60" rx="6" fill="${fill}" stroke="${INK}" stroke-width="2"/><rect x="8.5" y="200.5" width="43" height="51" rx="3" fill="none" stroke="${ink}" stroke-width="1"/>` +
     `<circle cx="30" cy="196" r="3.5" fill="${CREAM}" stroke="${INK}" stroke-width="1.4"/>` +
-    `<text x="30" y="243" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="46" fill="${ink}">${ch}</text>`);
+    `<text x="30" y="243" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="46" fill="${ink}">${ch}</text>`);
 
   function champagne() {
     let s = '';
@@ -51,7 +51,7 @@ Seasons.define('newyear', ({ look, INK, svg, rng, star, garland, falling, burst,
     s += `<path d="M90 106H110V152Q110 166 122 180Q128 188 128 200V304Q128 310 122 310H78Q72 310 72 304V200Q72 188 78 180Q90 166 90 152Z" fill="${TEAL}" stroke="${INK}" stroke-width="2.4"/>` +
       `<path d="M90 106H110V152Q110 160 114 167H86Q90 160 90 152Z" fill="${GOLD}" stroke="${INK}" stroke-width="2"/><rect x="87" y="102" width="26" height="8" rx="3" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>` +
       `<rect x="72" y="214" width="56" height="58" fill="${CREAM}" stroke="${INK}" stroke-width="2"/>${star(100, 232, 10, GOLD)}` +
-      `<text x="100" y="262" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="18" fill="${INK}">${year}</text><path d="M79 200Q79 190 84 184" fill="none" stroke="#fff" stroke-width="2.4"/>`;
+      `<text x="100" y="262" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="${INK}">${year}</text><path d="M79 200Q79 190 84 184" fill="none" stroke="#fff" stroke-width="2.4"/>`;
     // flutes
     const flute = (x, r) => `<g transform="rotate(${r} ${x} 306)"><path d="M${x - 14} 196H${x + 14}Q${x + 14} 250 ${x} 258Q${x - 14} 250 ${x - 14} 196Z" fill="#fff" stroke="${INK}" stroke-width="2"/>` +
       `<path d="M${x - 13.5} 212H${x + 13.5}Q${x + 11} 249 ${x} 256Q${x - 11} 249 ${x - 13.5} 212Z" fill="${GOLD}"/><path d="M${x} 258V304M${x - 14} 308Q${x} 300 ${x + 14} 308Z" fill="#fff" stroke="${INK}" stroke-width="2"/>` +
