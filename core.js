@@ -785,9 +785,19 @@ let wakeLock = null;
 async function keepAwake() {
   try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.onrelease = () => (wakeLock = null); } } catch {}
 }
-async function maybeReload() {   // only when the site is reachable
-  if (window.Seasons?.hold(new Date())) return;   // not in the middle of a countdown
-  try { const r = await fetch(location.pathname + '?ping=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); if (r.ok) location.reload(); } catch {}
+// Hourly refresh, to pick up site updates. Never in the middle of a countdown, and
+// if music is playing it waits for the current part to end (startMusic's onended).
+// A part is under an hour, so if we are still waiting an hour later the sound has
+// stalled: refresh anyway.
+let reloadDue = false;
+function maybeReload() {
+  if (window.Seasons?.hold(new Date())) return;
+  if (music.playing && !music.audio.paused && !reloadDue) { reloadDue = true; return; }
+  return reloadNow();
+}
+async function reloadNow() {   // only when the site is reachable
+  try { const r = await fetch(location.pathname + '?ping=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); if (r.ok) { location.reload(); return true; } } catch {}
+  return false;
 }
 
 function demoStation() {
@@ -865,7 +875,10 @@ function startMusic(e) {
     a.preload = 'none';   // stream; the mixes are long
     a.volume = CFG.music?.volume ?? 0.35;
     a.loop = music.order.length === 1;
-    a.onended = () => { music.pos = (music.pos + 1) % music.order.length; a.src = ROOT + 'music/' + music.order[music.pos].file; a.play().catch(() => {}); };
+    a.onended = async () => {
+      if (reloadDue && !window.Seasons?.hold(new Date()) && await reloadNow()) return;   // the fresh page picks a new part
+      music.pos = (music.pos + 1) % music.order.length; a.src = ROOT + 'music/' + music.order[music.pos].file; a.play().catch(() => {});
+    };
     a.src = ROOT + 'music/' + music.order[0].file;   // shuffled fresh on every load
   }
   music.audio.play().then(() => (music.playing = true)).catch(() => (music.unlockTap = false));   // blocked until the first touch unless the kiosk allows autoplay
