@@ -847,7 +847,11 @@ function musicTracks() {
   const q = QS.get('music');
   if (q === 'off' || (!m.enabled && !q) || !tracks.length) return [];
   const pick = q && q !== 'shuffle' ? Number(q) : (m.track ?? 'shuffle');
-  if (pick === 'shuffle' || q === 'shuffle') return tracks.slice().sort(() => Math.random() - 0.5);
+  if (pick === 'shuffle' || q === 'shuffle') {   // Fisher-Yates: every part equally likely to come first
+    const list = tracks.slice();
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return list;
+  }
   const t = tracks[(Number(pick) || 1) - 1];
   return t ? [t] : tracks.slice(0, 1);
 }

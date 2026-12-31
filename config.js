@@ -95,19 +95,29 @@ window.DASH_CONFIG = {
   // right-click the roof > copy the numbers). zoom 18 ≈ 240 m across, 19 ≈ 120 m.
   home: { lat: 35.11090, lon: -81.05274, zoom: 19 },
 
-  // Background music. Files live in music/. By default each screen starts on
-  // a random track and then plays through the others ('shuffle'); set track
-  // to 1, 2 or 3 to always use one. Any screen can override with ?music=2 or
-  // ?music=off. Browsers block sound until a first tap unless the kiosk
-  // allows autoplay (Fully Kiosk: Web Content Settings > Autoplay Audio).
+  // Background music: three long mixes cut into 12 parts of about 30 minutes,
+  // in music/. Every page load starts on a random part and then plays through
+  // the others ('shuffle'); set track to 1-12 to always use one. Any screen can
+  // override with ?music=2 or ?music=off. Browsers block sound until a first tap
+  // unless the kiosk allows autoplay (Fully Kiosk: Web Content Settings >
+  // Autoplay Audio).
   music: {
     enabled: true,
     track: 'shuffle',
     volume: 0.35,
     tracks: [
-      { name: 'Weather Channel Jazz', file: 'track1.mp3' },
-      { name: 'Rainy Night Jazz-Hop', file: 'track2.mp3' },
-      { name: 'Miami 1987 Synthwave', file: 'track3.mp3' },
+      { name: 'Weather Channel Jazz 1', file: 'jazz-1.mp3' },
+      { name: 'Weather Channel Jazz 2', file: 'jazz-2.mp3' },
+      { name: 'Weather Channel Jazz 3', file: 'jazz-3.mp3' },
+      { name: 'Rainy Night Jazz-Hop 1', file: 'rainy-night-1.mp3' },
+      { name: 'Rainy Night Jazz-Hop 2', file: 'rainy-night-2.mp3' },
+      { name: 'Rainy Night Jazz-Hop 3', file: 'rainy-night-3.mp3' },
+      { name: 'Rainy Night Jazz-Hop 4', file: 'rainy-night-4.mp3' },
+      { name: 'Rainy Night Jazz-Hop 5', file: 'rainy-night-5.mp3' },
+      { name: 'Rainy Night Jazz-Hop 6', file: 'rainy-night-6.mp3' },
+      { name: 'Miami 1987 Synthwave 1', file: 'synthwave-1.mp3' },
+      { name: 'Miami 1987 Synthwave 2', file: 'synthwave-2.mp3' },
+      { name: 'Miami 1987 Synthwave 3', file: 'synthwave-3.mp3' },
     ],
   },
 };
